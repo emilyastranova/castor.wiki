@@ -21,6 +21,9 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `move_card` | Move a card to a column; into the active column runs a command card | `POST /api/tasks/{task_id}/move` | `projects:write` |
 | `comment` | Add a markdown comment (`@username` mentions notify people) | `POST /api/tasks/{task_id}/comments` | `projects:write` |
 | `attach_file` | Attach a file (base64); the result includes markdown to show it in a comment | `POST /api/tasks/{task_id}/attachments` | `projects:write` |
+| `list_alert_channels` | Chat and webhook channels alerts can go to: ids, names and kinds (no settings) | `GET /api/alert-channels/brief` | `projects:read` |
+| `list_people` | Everyone who can see a project, for alert people and `@mentions` | `GET /api/projects/{project_id}/people` | `projects:read` |
+| `set_card_alerts` | Set when a card's runs alert (`on`: `finish`, `failure` or `none`), to which `channels` and `people`, plus `long_minutes` and `decisions`; replaces the card's alert settings, and empty channels and people turn them off | `PATCH /api/tasks/{task_id}` | `projects:write` |
 | `run_card` | Run a command card now | `POST /api/tasks/{task_id}/run` | `jobs:write` |
 | `list_jobs` | A card's runs, newest first | `GET /api/tasks/{task_id}/jobs` | `jobs:read` |
 | `get_job` | A job's status, exit code, agent and times | `GET /api/jobs/{job_id}` | `jobs:read` |
