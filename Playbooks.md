@@ -21,11 +21,16 @@ On the **Playbooks** page, the **Playbook Library** tab lists every playbook. Pr
 
 - **Target Project**: the board whose cards the run creates. It starts on the current project.
 - **Playbook Parameters**: one field per input. Fields start from the input's `default`, or its `example` if there's no default. Inputs with `choices` show a dropdown, booleans a switch. A `varset` input shows the variable sets of its kind that the chosen project may use, plus **Enter manually…** for one-off values that belong to this run only (see [Variables and the Vault](Variables-and-the-Vault)).
+- **Agent**: where every step of the run goes. The choices are the same as a card's:
+  - **any available agent**;
+  - **any agent tagged X**;
+  - **a named agent**;
+  - **every agent tagged X**, which starts **one run per connected agent** with the tag, each with its steps pinned to that agent. Their run cards are titled "<playbook> · <agent>", so each vantage point's results stay apart. The dialog lists the agents it will start runs on, and refuses if none is connected.
 - **Alerts**: which chat channels hear about this run (see [Alerts on runs](#alerts-on-runs)).
 
 Press **Launch Playbook**. A required input left empty, with no default, refuses the run.
 
-You can also start runs from the API (`POST /api/playbooks/{id}/run` with `project_id` and `inputs`, scope `playbooks:run`) or from an AI assistant over the [MCP server](MCP-Server) (`run_playbook`).
+You can also start runs from the API (`POST /api/playbooks/{id}/run` with `project_id`, `inputs` and optionally `agent_selector`, scope `playbooks:run`; with `"all": true` the response is the first run, with the others in `sibling_run_ids`) or from an AI assistant over the [MCP server](MCP-Server) (`run_playbook`).
 
 ## A run is one board card
 

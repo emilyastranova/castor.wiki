@@ -85,7 +85,7 @@ The dispatcher runs whenever a job is queued, an agent connects, or a job finish
    - a job whose command names a **tool** needs an agent that has a way to provide that tool (a container runtime for an image or build recipe, or the host shell for a host install; see below);
    - a job with an **image** needs podman or docker;
    - a plain **shell command** needs either the host shell (`--allow-host`) or a container runtime (it then runs in `--default-image`).
-4. **Selector:** if the card names an agent, only that agent; if it lists tags, the agent must have every one of them.
+4. **Selector:** if the card names an agent, only that agent; if it lists tags, the agent must have every one of them. A job that is one of a card's runs on every tagged agent goes only to its own agent.
 
 Among the candidates it prefers an agent that already has the tool built, then (for plain shell commands) one that runs them on the host rather than in its default image, then the one with the fewest running jobs.
 
@@ -95,7 +95,32 @@ A job no agent matches stays **queued** and is retried on every pass; nothing fa
 
 Tags come from three places and are merged: the agent's `--tags`, the tags on the token it enrolled with, and edits on the Agents page (**Edit agent → Tags**). Because they're merged, removing a tag from `--tags` doesn't remove it from the agent; remove it on the Agents page.
 
-On a card, the **Agent** field picks one agent or **Any available agent**. A tag selector (`{"tags": ["internal"]}`) is set through the API or MCP as the card's `agent_selector`; see [API and Tokens](API-and-Tokens).
+On a card, the **Agent** field says where it runs:
+
+- **Any available agent**.
+- **Any agent tagged X**: one agent with the tag, whichever is free.
+- **Every agent tagged X**: the card runs once on each connected agent with the tag, at the same time. Use it to run the same check from several vantage points.
+- **A named agent**.
+
+When a card runs on every agent tagged X:
+
+- Each agent gets its own job, and the card's **Output** tab has a chip per agent, so each one's output and results stay separate.
+- The card's status covers all of them: "1/3 agents" while they run, then "Succeeded on 3 agents", or "1 of 3 agents failed".
+- The card moves to Review only when every one has succeeded.
+- Only agents connected when the card starts get a job. If exactly one is connected, or none, it's an ordinary job that the first free agent with the tag takes.
+
+In the API and over MCP, the field is the card's `agent_selector`:
+
+| Choice | `agent_selector` |
+| --- | --- |
+| Any available agent | `{}` |
+| A named agent | `{"agent_id": "…"}` |
+| Any agent tagged X | `{"tags": ["internal"]}` (several tags means all of them) |
+| Every agent tagged X | `{"tags": ["internal"], "all": true}` |
+
+See [API and Tokens](API-and-Tokens).
+
+A playbook run takes the same choice for all of its steps; see [Playbooks](Playbooks#running-a-playbook).
 
 ## Container runtimes
 
