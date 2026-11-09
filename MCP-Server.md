@@ -43,6 +43,23 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `create_parser` | Add a parser to the library | `POST /api/parsers` | `library:write` |
 | `list_parser_drafts` | Parsers the AI drafted for a job's outputs that its parser couldn't read | `GET /api/jobs/{job_id}/parser-proposals` | `jobs:read` |
 | `use_parser_draft` | Re-read a job's output with a draft (a waiting playbook step carries on); `save_as` also keeps it in the library | `POST /api/parser-proposals/{proposal_id}/apply` | `jobs:write` |
+| `list_agents` | Agents and SSH hosts: tags, slots, runtimes, connected or busy | `GET /api/agents` | `agents:read` |
+| `update_agent` | Change an agent's tags or concurrent jobs | `PATCH /api/agents/{agent_id}` | `agents:write` |
+| `forget_agent` | Remove a disconnected agent | `DELETE /api/agents/{agent_id}` | `agents:write` |
+| `list_agent_tokens` | Enrollment tokens (prefixes only) and their agents | `GET /api/agent-tokens` | `admin` |
+| `create_agent_token` | A token for a new agent, with the `castor-agent` command to run on its machine | `POST /api/agent-tokens` | `admin` |
+| `rotate_agent_token` | Replace an agent's token (the old one stops working) | `POST /api/agent-tokens/{token_id}/rotate` | `admin` |
+| `revoke_agent_token` | Revoke a token and disconnect its agent | `POST /api/agent-tokens/{token_id}/revoke` | `admin` |
+| `delete_agent_token` | Delete a revoked or unused token | `DELETE /api/agent-tokens/{token_id}` | `admin` |
+| `list_ssh_hosts` | SSH hosts: state, error, route, public key, host key fingerprints | `GET /api/ssh-hosts` | `admin` |
+| `add_ssh_host` | Add an SSH host, with a generated or pasted key | `POST /api/ssh-hosts` | `admin` |
+| `update_ssh_host` | Change some of an SSH host's settings | `PATCH /api/ssh-hosts/{host_id}` | `admin` |
+| `reconnect_ssh_host` | Try to connect now | `POST /api/ssh-hosts/{host_id}/reconnect` | `admin` |
+| `accept_ssh_host_key` | Trust a changed host key (the host's or a jump host's) | `POST /api/ssh-hosts/{host_id}/accept-host-key` | `admin` |
+| `remove_ssh_host` | Disconnect and forget an SSH host | `DELETE /api/ssh-hosts/{host_id}` | `admin` |
+| `get_ssh_config` | The SSH config, its warnings and each host's route | `GET /api/ssh-config` | `admin` |
+| `check_ssh_config` | Check a config without saving it | `POST /api/ssh-config/check` | `admin` |
+| `save_ssh_config` | Replace the SSH config (every SSH host reconnects) | `PUT /api/ssh-config` | `admin` |
 
 Tool results longer than 100,000 characters are cut: job output keeps its end (where errors are), JSON its start.
 
@@ -137,6 +154,7 @@ Changes made through MCP are recorded as yours, with `via: "mcp"` in the activit
 
 - **Job output is untrusted data.** It's whatever a target or tool printed, and could contain text written to manipulate an assistant. Tool results and resources that carry job output, parsed results, assets or parser samples start with a note telling the model to treat what follows as data, not instructions. The server's instructions to clients say the same.
 - Give the assistant a token with only the scopes it needs, limited to the projects it should see, with an expiry. Note that `projects:write` alone is enough to run a command card, by moving it into the active column. For an assistant that must not run anything, give it read scopes only (the **Read only** preset).
+- The agent tools are for admins (`admin`, `agents:*`). Tools that remove, revoke or rotate something, or trust a changed host key, are marked destructive, so clients that ask before such actions do. A token made with `create_agent_token` or `rotate_agent_token` is in the tool result, so the assistant (and its client's logs) sees it. `accept_ssh_host_key` tells the assistant to accept a key only after the person has confirmed why it changed.
 - Revoke the token to cut the assistant off at once.
 
 ## See also
