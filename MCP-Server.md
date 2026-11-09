@@ -73,6 +73,7 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 | Library | `create_command`, `update_command`, `delete_command`, `render_command`, `command_usage`, `list_tools`, `get_tool`, `create_tool`, `update_tool`, `delete_tool`, `check_tool`, `prepare_tool`, `get_playbook`, `create_playbook`, `update_playbook`, `delete_playbook`, `check_playbook`, `playbook_to_yaml`, `get_parser`, `update_parser`, `delete_parser`, `test_parser`, `parser_reference` |
 | Playbook runs | `list_runs`, `cancel_run`, `ai_suggest_step`, `ai_apply_step` |
 | Variables | `list_variable_kinds`, `create_variable_kind`, `update_variable_kind`, `delete_variable_kind`, `list_variable_sets`, `get_variable_set`, `create_variable_set`, `update_variable_set`, `delete_variable_set`, `upload_variable_file`, `delete_variable_file` |
+| Tags | `card_tags`, `agent_tags`, `library_tags` (in use, most used first), `rename_card_tags`, `rename_agent_tags` (rename, or merge several into one) |
 | AI, people, notifications | `ai_status`, `ai_generate`, `ai_regex`, `list_everyone`, `get_person`, `list_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_settings` |
 
 Left out on purpose:

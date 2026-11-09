@@ -95,6 +95,13 @@ A job no agent matches stays **queued** and is retried on every pass; nothing fa
 
 Tags come from three places and are merged: the agent's `--tags`, the tags on the token it enrolled with, and edits on the Agents page (**Edit agent → Tags**). Because they're merged, removing a tag from `--tags` doesn't remove it from the agent; remove it on the Agents page.
 
+To rename an agent tag, or merge several into one, admins use the tag button at the top of the Agents page. The change applies to:
+- agents and SSH hosts;
+- unused enrollment tokens;
+- every card and playbook run that targets agents by the tag, so they keep matching.
+
+A connected agent matches the new name at once. An agent started with `--tags` brings the old one back when it reconnects, so change its `--tags` too.
+
 On a card, the **Agent** field says where it runs:
 
 - **Any available agent**.

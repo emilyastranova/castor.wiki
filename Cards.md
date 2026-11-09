@@ -158,6 +158,12 @@ The Fields tab holds free key/value pairs such as CVSS, asset owner or ticket ID
 
   Tags show on the card (first three), are matched by the board filter, and are searchable with `tag:` in Ctrl+K. Agents, SSH hosts and playbooks take tags the same way, with their own suggestions.
 
+  **Renaming and merging tags.** The board menu's **Manage tags…** (for people who can edit the project) lists the project's tags with how many cards use each:
+  - **Rename:** pick one, give it a new name, and every card in the project changes.
+  - **Merge:** pick several and choose the name they become. Giving a name that's already a tag merges into it.
+  - **Duplicates:** a card that would end up with the same tag twice keeps one.
+  - Other projects' cards are left alone, and the change is recorded in the project's activity.
+
 Cards also have a `due_at` date in the data model and the API, but the web UI doesn't show or set it yet.
 
 ## Notifications when it finishes
