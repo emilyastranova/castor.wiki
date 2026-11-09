@@ -179,6 +179,32 @@ What a job gets on the host:
 - **Artifacts:** a command's declared outputs and anything under `artifacts/` are copied back over SFTP to the card.
 - **Cancel** stops the job's whole process group (and its container). **Interactive jobs** get a terminal, so Take control works.
 
+### Jump hosts and the SSH config
+
+To reach a host through a bastion, use **Agents → SSH config**. It is one config, shared by every SSH host, in the same format as `~/.ssh/config`:
+
+```
+Host bastion
+    HostName bastion.example.net
+    User jump
+
+Host lab-*
+    ProxyJump bastion
+    User kali
+```
+
+An SSH host's **Host** can then be an alias from it (`lab-web01`). Its port and username can be left empty to take them from the config; when set, they win over it, as `-p` and `-l` do for `ssh`. `ProxyJump` works as in OpenSSH:
+
+- `ProxyJump a,b` goes through `a` and then `b`.
+- Each jump host gets its own config: its `HostName`, `User` and `Port`, and its own `ProxyJump` when it's the only jump.
+- A jump host without a user signs in with the SSH host's username.
+
+The dialog checks the config as you type and shows the route each SSH host would take. The host's card shows the jump hosts under **Via**. Saving reconnects every SSH host.
+
+Every hop signs in with the SSH host's own key, so add that key to the account on each jump host as well. Each jump host's key is trusted on first use, like the host's, and a changed key stops the connection the same way.
+
+Castor reads the config itself. Only `Host` patterns (with `*`, `?` and `!`), `HostName` (with `%h`), `Port`, `User`, `ProxyJump`, `ConnectTimeout`, `ServerAliveInterval` and `ServerAliveCountMax` take effect. `ProxyCommand`, `Match` and `Include` are refused, because they would run commands or read files on the Castor server. Anything else, such as `IdentityFile` or `ForwardAgent`, is ignored with a note, so you can paste an existing config.
+
 **Host keys** are trusted on first use: Castor remembers the key the host presents the first time it connects. If the key ever changes (the machine was reinstalled, its keys regenerated, or something else answers at that address), Castor stops connecting. The host's card then shows the old and new fingerprints, and an admin has to choose **Review and trust…** before it connects again.
 
 **Settings** (Edit on the host's card, under **More settings**): the work directory, the container network, whether commands may run in the host's shell, whether tools may install themselves on the host, and an on/off switch. Changing tags or slots applies at once. Changing anything about the connection reconnects, and a job running there at that moment is lost.
