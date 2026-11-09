@@ -5,16 +5,16 @@ A library command is a reusable, typed command line: a template with named argum
 1. A command definition (YAML) lives in the library: shipped as a built-in from [`commands/`](https://github.com/emilyastranova/castor/tree/main/commands), or written by you on the **Library** page.
 2. A card picks the command and fills in its arguments. The server checks every value against the argument's type, `regex` and `choices`, then renders the command line with every value shell-quoted and stores it on the card. A card linked to a library command can't have its raw command or image edited; use **Detach from library** in the card's menu first.
 3. When the card moves into the project's active column, a job is queued. The dispatcher picks an agent that can run the command's [tool](Tools), sends it the command line and, separately, any [variable](Variables-and-the-Vault) values.
-4. The agent runs it in the job's own directory (`{{work}}`), collects the declared output files plus anything under `{{work}}/artifacts/`, and uploads them.
+4. The agent runs it in the job's own directory (`{{ work }}`), collects the declared output files plus anything under `{{ work }}/artifacts/`, and uploads them.
 5. The server runs each output's [parser](Parsers) and shows the typed results on the card (Output tab, **Results**). Results of certain types also become [assets](Assets).
 
-### The work directory: `{{work}}`
+### The work directory
 
 Every job has its own work directory. Where it is depends on where the job runs:
 - **In a container:** `/work`.
 - **In an agent's shell** (`--allow-host`) **or on an [SSH host](Agents#ssh-hosts):** the job's own directory on that machine.
 
-Write files there as `{{work}}/name`, never as a literal `/work/...`, which only exists in containers. `{{work}}` becomes `"${CASTOR_WORK}"` in the command line, and every runtime sets that variable, so the same command works everywhere. The first line of a job's output shows where it went (`/work/scan.xml` in a container). `work` can't be used as an argument name.
+Write files there as `{{ work }}/name`, never as a literal `/work/...`, which only exists in containers. `{{ work }}` becomes `"${CASTOR_WORK}"` in the command line, and every runtime sets that variable, so the same command works everywhere. The first line of a job's output shows where it went (`/work/scan.xml` in a container). `work` can't be used as an argument name.
 
 In a card's own shell command (not from the library), write `"$CASTOR_WORK"` directly.
 
@@ -49,12 +49,12 @@ args:
     separator: ","
     regex: '^[0-9a-zA-Z./:_-]+$'
     flag: --exclude
-command: nmap -sV -p {{ ports }} -oX {{work}}/service-scan.xml {{ targets }} {{ exclude }}
+command: nmap -sV -p {{ ports }} -oX {{ work }}/service-scan.xml {{ targets }} {{ exclude }}
 outputs:
   - name: services
     type: list<service>
     parser: nmap.services
-    source: "{{work}}/service-scan.xml"
+    source: "{{ work }}/service-scan.xml"
 ```
 
 ### Top-level keys
@@ -189,7 +189,7 @@ outputs:
   - name: hosts              # letters, digits, underscores; unique
     parser: nmap.hosts       # a parser from the Parsers page
     type: list<host>         # optional: defaults to the parser's type
-    source: "{{work}}/ping-sweep.xml"   # a path or glob in the work directory; omit to parse stdout
+    source: "{{ work }}/ping-sweep.xml"   # a path or glob in the work directory; omit to parse stdout
     options:                 # parser options
       include_down: false
 ```
@@ -199,19 +199,19 @@ outputs:
 | `name` | The output's name, shown in Results and used by playbooks to wire it into later steps. |
 | `parser` | A built-in or library [parser](Parsers). Unknown names and invalid options are rejected when you save. |
 | `type` | Optional. If given, it must equal the parser's type. |
-| `source` | A file path or glob in the job's work directory, written `"{{work}}/scan.xml"`, `"{{work}}/*.xml"` or `"{{work}}/artifacts/**"` (quoted, because YAML reads a value starting with `{` as a map). `/work/…` means the same. Without it, the parser reads the job's stdout. |
+| `source` | A file path or glob in the job's work directory, written `"{{ work }}/scan.xml"`, `"{{ work }}/*.xml"` or `"{{ work }}/artifacts/**"` (quoted, because YAML reads a value starting with `{` as a map). `/work/…` means the same. Without it, the parser reads the job's stdout. |
 | `options` | That parser's options. Needs a `parser`. |
 
 An output needs a parser, a source, or both. An output with only a `source` is collected as a file and not parsed. When a glob matches several files, a list parser reads each and concatenates the results; a single-value parser reads the first. Files over 64 MB are not parsed. A parse failure shows on the card and does not fail the job. When the parser can't read output that is there, Castor can draft one for it; see [Parsers](Parsers#when-a-parser-cant-read-the-output).
 
 ### Artifacts
 
-The agent collects every output `source`, plus everything the job writes under `{{work}}/artifacts/`, and uploads them to the card as attachments. It skips symlinks and anything outside the job directory. The server accepts up to `CASTOR_ARTIFACT_MAX_FILES` files per job (default 200) of up to `CASTOR_ARTIFACT_MAX_BYTES` each (default 100 MB). To keep a full report next to the parsed results, write it to `{{work}}/artifacts/`:
+The agent collects every output `source`, plus everything the job writes under `{{ work }}/artifacts/`, and uploads them to the card as attachments. It skips symlinks and anything outside the job directory. The server accepts up to `CASTOR_ARTIFACT_MAX_FILES` files per job (default 200) of up to `CASTOR_ARTIFACT_MAX_BYTES` each (default 100 MB). To keep a full report next to the parsed results, write it to `{{ work }}/artifacts/`:
 
 ```yaml
 command: |
-  mkdir -p {{work}}/artifacts
-  testssl.sh --quiet --jsonfile {{work}}/artifacts/testssl.json {{ target }}
+  mkdir -p {{ work }}/artifacts
+  testssl.sh --quiet --jsonfile {{ work }}/artifacts/testssl.json {{ target }}
 ```
 
 ## The Library page
@@ -301,11 +301,11 @@ args:
     type: boolean
     description: Aggressive timing (-T4)
     flag: -T4
-command: nmap -p {{ ports }} --script http-title -oX {{work}}/http-titles.xml {{ fast }} {{ targets }} {{ exclude }}
+command: nmap -p {{ ports }} --script http-title -oX {{ work }}/http-titles.xml {{ fast }} {{ targets }} {{ exclude }}
 outputs:
   - name: services
     parser: nmap.services
-    source: "{{work}}/http-titles.xml"
+    source: "{{ work }}/http-titles.xml"
   - name: titles
     parser: regex
     options:

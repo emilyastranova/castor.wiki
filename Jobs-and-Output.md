@@ -48,10 +48,10 @@ A card with **Interactive terminal** on (or whose library command says `tty: tru
 
 ## Artifacts
 
-Each job runs in its own directory on the agent, mounted at `/work` in a container and the working directory of a host job; `$CASTOR_WORK` (`{{work}}` in commands) is that directory either way. After the process exits, the agent uploads:
+Each job runs in its own directory on the agent, mounted at `/work` in a container and the working directory of a host job; `$CASTOR_WORK` (`{{ work }}` in commands) is that directory either way. After the process exits, the agent uploads:
 
 - the paths the command's outputs name as their `source` (see [Commands](Commands)), and
-- everything under `{{work}}/artifacts/`,
+- everything under `{{ work }}/artifacts/`,
 
 skipping symlinks and anything outside the job directory. They become attachments of the card (kind `artifact`) and show under **Files from this run** on the Output tab and in Attachments. Uploads are accepted until 10 minutes after the job finishes, capped per file (`CASTOR_ARTIFACT_MAX_BYTES`, 100 MB) and per job (`CASTOR_ARTIFACT_MAX_FILES`, 200). Variable files under `/work/.castor/` are never collected. See [Configuration](Configuration).
 

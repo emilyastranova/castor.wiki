@@ -130,9 +130,9 @@ See [Tools](Tools).
 
 **Symptom:** the job ran but its files aren't attached, or the output says `[castor] could not upload <file>: ...`.
 
-**Cause:** only the command's declared output paths and files under `{{work}}/artifacts/` are collected, never symlinks or files outside the job directory. Uploads are refused past `CASTOR_ARTIFACT_MAX_BYTES` per file or `CASTOR_ARTIFACT_MAX_FILES` per job, or more than `CASTOR_ARTIFACT_UPLOAD_WINDOW_S` after the job finished. The upload goes to the same host as the agent's `--server` URL over HTTP(S), so that host must also serve `/api`.
+**Cause:** only the command's declared output paths and files under `{{ work }}/artifacts/` are collected, never symlinks or files outside the job directory. Uploads are refused past `CASTOR_ARTIFACT_MAX_BYTES` per file or `CASTOR_ARTIFACT_MAX_FILES` per job, or more than `CASTOR_ARTIFACT_UPLOAD_WINDOW_S` after the job finished. The upload goes to the same host as the agent's `--server` URL over HTTP(S), so that host must also serve `/api`.
 
-**Fix:** write files to the declared path or `{{work}}/artifacts/` (in a host shell or on an SSH host, a literal `/work` is the wrong place: use `{{work}}`, or `"$CASTOR_WORK"` in a card's own command); raise the limits ([Configuration](Configuration#storage-and-uploads)) if needed.
+**Fix:** write files to the declared path or `{{ work }}/artifacts/` (in a host shell or on an SSH host, a literal `/work` is the wrong place: use `{{ work }}`, or `"$CASTOR_WORK"` in a card's own command); raise the limits ([Configuration](Configuration#storage-and-uploads)) if needed.
 
 ## The parser couldn't read the output
 

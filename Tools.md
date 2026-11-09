@@ -190,11 +190,11 @@ args:
     type: number
     description: Packets per second
     default: 1000
-command: masscan {{ targets }} -p {{ ports }} --rate {{ rate }} -oL {{work}}/masscan.txt
+command: masscan {{ targets }} -p {{ ports }} --rate {{ rate }} -oL {{ work }}/masscan.txt
 outputs:
   - name: open_ports
     parser: masscan.list
-    source: "{{work}}/masscan.txt"
+    source: "{{ work }}/masscan.txt"
 ```
 
 The `open_ports` output gets type `list<service>` from the parser, so its rows also become service assets in the project. A card with targets `10.0.0.0/24` and `10.0.1.0/24` renders as `masscan 10.0.0.0/24,10.0.1.0/24 -p 1-1024 --rate 1000 -oL "${CASTOR_WORK}"/masscan.txt` (`/work/masscan.txt` in a container).
