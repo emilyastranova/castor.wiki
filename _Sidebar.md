@@ -5,6 +5,7 @@
 - [Agents](Agents)
 - [Configuration](Configuration)
 - [Security](Security)
+- [Single Sign-On](Single-Sign-On)
 - [Troubleshooting](Troubleshooting)
 
 **Using Castor**

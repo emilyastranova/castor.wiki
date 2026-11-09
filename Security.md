@@ -18,6 +18,10 @@ A disabled user can't sign in, and their existing sessions stop working (checked
 
 The API refuses to demote or disable the last active admin. If a database ever has no active admin, the server promotes the longest-standing active user when it starts and logs a warning. Someone with shell access to the server can always get back in with `castor-admin` ([Installation](Installation#locked-out)). Treat shell access to the server as admin access.
 
+## Single sign-on
+
+People can sign in through an OpenID Connect provider instead of a password, and password sign-in can be turned off. See [Single Sign-On](Single-Sign-On).
+
 ## Sessions
 
 `POST /api/auth/login` checks the password (stored as an Argon2 hash) and sets an httpOnly, `SameSite=Lax` cookie (`castor_session`) holding a JWT signed with `CASTOR_SECRET_KEY`. The same JWT works as `Authorization: Bearer`. It expires after `CASTOR_SESSION_TTL_HOURS` (7 days by default).

@@ -141,6 +141,7 @@ docker compose exec server castor-admin reset-password admin    # compose
 | `castor-admin list-users` | Lists users with their role and whether they're active or disabled. |
 | `castor-admin reset-password <username> [--password ...]` | Sets a new password and re-enables the account. Without `--password` it prompts; leave the prompt empty (or run without a terminal) and it generates and prints one. At least 8 characters. |
 | `castor-admin enable <username>` | Re-enables a disabled account. |
+| `castor-admin password-login on` | Turns password sign-in back on, for when [single sign-on](Single-Sign-On) is broken (`off` turns it off). |
 | `castor-admin promote <username>` | Makes the user an admin and enables them. |
 | `castor-admin create-admin <username> [--password ...]` | Adds a new admin (fails if the username exists). |
 
