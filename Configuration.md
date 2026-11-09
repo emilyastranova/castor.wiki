@@ -49,7 +49,7 @@ The server uses `pydantic-settings` ([`server/castor_server/config.py`](https://
 | `CASTOR_AGENT_SECRET` | `change-me-agent-secret` | The shared secret agents can connect with. An empty value disables it. |
 | `CASTOR_ALLOW_SHARED_AGENT_SECRET` | `true` | Accept the shared secret as well as per-agent tokens. Turn off once every agent has a token. |
 | `CASTOR_AGENT_HEARTBEAT_INTERVAL` | `15` | Seconds between agent heartbeats; sent to each agent when it connects. |
-| `CASTOR_AGENT_OFFLINE_AFTER` | `45` | Defined in the settings (seconds without a heartbeat before an agent counts as offline) but not read by the current server: an agent goes offline when its connection closes. |
+| `CASTOR_AGENT_OFFLINE_AFTER` | `45` | Seconds without hearing from an agent before it counts as offline: its running jobs are marked lost and its connection is closed, so a hung agent stops getting work and a live one reconnects. Keep it a few times `CASTOR_AGENT_HEARTBEAT_INTERVAL`. |
 | `CASTOR_DISPATCH_INTERVAL` | `5.0` | Seconds between dispatcher passes when nothing wakes it sooner (a new job, an agent connecting, a job finishing). |
 
 ### Storage and uploads
