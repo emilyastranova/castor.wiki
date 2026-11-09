@@ -8,7 +8,7 @@ A [command](Commands)'s `outputs:` name a parser:
 outputs:
   - name: services
     parser: nmap.services          # built-in or library parser
-    source: /work/service-scan.xml # omit to parse stdout
+    source: "{{work}}/service-scan.xml" # omit to parse stdout
     options:
       include_closed: false
 ```
@@ -283,7 +283,7 @@ To use it, add an output to a command that prints or saves the log, for example:
 outputs:
   - name: logins
     parser: ssh-auth
-    source: /work/auth.log
+    source: "{{work}}/auth.log"
 ```
 
 If you only want the source addresses as hosts (so they become assets), map the type instead:

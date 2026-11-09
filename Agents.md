@@ -152,7 +152,7 @@ Host jobs run as the user the agent runs as, with that user's access. Run the ag
 
 ## Job directories
 
-Each job gets `<workdir>/<job id>/`. With no `--workdir` that's `castor-agent/` under the system temp directory. The directory is mounted at `/work` in a container job, and is the working directory of a host job.
+Each job gets `<workdir>/<job id>/`. With no `--workdir` that's `castor-agent/` under the system temp directory. The directory is mounted at `/work` in a container job, and is the working directory of a host job. Either way the job finds it as `$CASTOR_WORK`, which is what `{{work}}` in a command becomes (see [Commands](Commands#the-work-directory-work)).
 
 - Variable files (keys, credential files) are written under `<job dir>/.castor/` with owner-only permissions and deleted when the job ends. They are never uploaded.
 - The rest of the job directory is **left in place** after the job. The agent doesn't clean old job directories, so prune `--workdir` yourself on long-lived agents.
@@ -162,7 +162,7 @@ Each job gets `<workdir>/<job id>/`. With no `--workdir` that's `castor-agent/` 
 After the process exits, and before it reports the job finished, the agent collects:
 
 - the output files the command declares (`source` paths in its definition), and
-- everything under `/work/artifacts/`,
+- everything under `{{work}}/artifacts/`,
 
 skipping symlinks, anything that resolves outside the job directory, and `.castor/`. It uploads each file to `POST /api/jobs/{id}/artifacts` with a one-off token the server issued for that job, using the same host as `--server` (`wss://host/ws/agent` becomes `https://host/api/jobs/<id>/artifacts`). The files become attachments on the card, and the server's parsers read them. Server limits: `CASTOR_ARTIFACT_MAX_BYTES` per file, `CASTOR_ARTIFACT_MAX_FILES` per job, accepted until `CASTOR_ARTIFACT_UPLOAD_WINDOW_S` after the job finishes ([Configuration](Configuration#storage-and-uploads)). A file that fails to upload is reported in the job's output (`[castor] could not upload ...`) and the rest still go.
 

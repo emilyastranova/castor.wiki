@@ -27,7 +27,7 @@ You can change a card's kind later with **Convert to command** / **Convert to hu
 For a command card, choose where the command comes from:
 
 - **From library**: pick a command from the [Commands](Commands) library (your own first, then built-ins; type to search by name, id, tag or tool). Its argument form appears, plus a variable picker if the command has variable slots. See [Command arguments](#command-arguments).
-- **Custom shell**: type the command line yourself. It runs in `/bin/sh` on the agent, in its own `/work` directory; files the command writes under `/work/artifacts` come back to the card. Optionally give a **Container image** (empty means the agent's own shell, which the agent must allow with `--allow-host`) and **Container flags** passed to `docker run` / `podman run`.
+- **Custom shell**: type the command line yourself. It runs in `/bin/sh` on the agent, in the job's own directory, `$CASTOR_WORK` (which is `/work` in a container); files the command writes under `"$CASTOR_WORK"/artifacts` come back to the card. Optionally give a **Container image** (empty means the agent's own shell, which the agent must allow with `--allow-host`) and **Container flags** passed to `docker run` / `podman run`.
 
 Both have **Agent** (**Any available agent**, or a specific one) and **Run when moved to In Progress** (on by default). If you create a command card straight into the active column with that switch on, it is dispatched as soon as it is created.
 
