@@ -22,7 +22,7 @@ You can change a card's kind later with **Convert to command** / **Convert to hu
 | Description | Markdown. |
 | Column | Defaults to the column you clicked, else the `todo` column, else the first one. |
 | Priority | None, Low, Medium, High (shown as signal bars). |
-| Tags | Comma separated, e.g. `automation, web`. |
+| Tags | Typed as pills, with tags already in use suggested (see [Tags](#priority-assignees-and-tags)). |
 
 For a command card, choose where the command comes from:
 
@@ -80,7 +80,7 @@ A command card shows its command at the top of the dialog:
 - **Command**: the command line. Edit it and leave the field to save.
 - **Container image** (or **Tool**, a link into the [Library](Tools), when the card's command names a tool: the tool decides where it runs).
 - **Container flags**: shown while an image is set.
-- **Agent**: any available agent, or one by name (with its host, OS and tags).
+- **Agent**: any available agent, any one agent with a tag, every agent with a tag (it runs on each at once), or one by name. See [Agents](Agents#tags-and-choosing-an-agent).
 - **Run when moved to In Progress**.
 - **Interactive terminal**: runs the job under a real terminal, so you can type into it. Locked on when the library command asks for one (`tty: true`). See [Jobs and Output](Jobs-and-Output#interactive-terminals).
 - **Timeout (s)**: the job is stopped after this many seconds. Empty means no timeout.
@@ -149,7 +149,14 @@ The Fields tab holds free key/value pairs such as CVSS, asset owner or ticket ID
 
 - **Priority**: None, Low, Medium or High. Shown on the card as signal bars; the list view sorts by it.
 - **Assignees**: chosen from the people who can see the project (members and admins), with **Assign to me**. Newly assigned people get a notification (not when you assign yourself). Cards show assignee avatars, and the board's **Assigned to me** filter uses them.
-- **Tags**: comma separated. Shown on the card (first three), matched by the board filter, and searchable with `tag:` in Ctrl+K.
+- **Tags**: type one and press **Enter**, **comma**, **space** or **Tab** to make it a pill. As you type, tags already used on cards are suggested, this project's first and then by how often they're used:
+  - **Enter** takes the highlighted suggestion when it starts with what you typed; otherwise it adds what you typed.
+  - **Space** and **comma** always add exactly what you typed, as a new tag if nobody has used it yet.
+  - A tag that differs from an existing one only in case (`SMB` for `smb`) becomes the existing one, so tags don't drift apart.
+  - **Backspace** in the empty box selects the last tag, and pressing it again removes it; the × on a pill removes it too.
+  - Pasting `a, b c` adds three tags.
+
+  Tags show on the card (first three), are matched by the board filter, and are searchable with `tag:` in Ctrl+K. Agents, SSH hosts and playbooks take tags the same way, with their own suggestions.
 
 Cards also have a `due_at` date in the data model and the API, but the web UI doesn't show or set it yet.
 
