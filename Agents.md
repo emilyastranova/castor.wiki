@@ -2,6 +2,8 @@ An agent is the process that runs Castor's jobs. It connects out to the server o
 
 You need at least one agent before command cards can run. Run them on machines that can reach both the Castor server and the targets you want to work on: a jump box, a lab VM, a CI runner.
 
+If you can't or don't want to install anything on a machine, or it can't reach the server, add it as an [SSH host](#ssh-hosts) instead: Castor connects to it and runs jobs there.
+
 ## Installing
 
 The agent is the `castor-agent` package in [`agent/`](https://github.com/emilyastranova/castor/tree/main/agent). Its only dependency is `websockets`, so it installs on almost any host with Python 3.10 or later:
@@ -158,6 +160,30 @@ A command that says `tool: <id>` runs in that tool's environment ([Tools](Tools)
 Container ways are preferred over the host when the agent has a runtime. The preparation output appears at the top of the job's console. Built tool images carry the `castor.tool` label, and the agent reports which ones it has, so the dispatcher prefers agents that have a tool ready. **Prepare on agents** on a tool's page in the Library builds or pulls it ahead of time.
 
 Never add tools to the agent's own image; that's what tool environments are for.
+
+## SSH hosts
+
+An SSH host works the other way around: the Castor server connects to the machine over SSH, so nothing is installed on it and it doesn't need to reach the server. It appears on the Agents page next to the other agents, with tags and slots, and cards are dispatched to it the same way.
+
+To add one (admins), go to **Agents → Add SSH host**:
+
+1. Give the host, port, username and a name for it. Leave **Generate a key** selected, or paste a private key you already use. A key with a passphrase is decrypted once, and Castor keeps it in its [vault](Security).
+2. With a generated key, Castor shows a line to run on the host, which adds its public key to that account's `~/.ssh/authorized_keys`. Until you do, the host shows "Waiting for the key". Castor keeps retrying, or press **Try now**.
+3. When it connects, the dialog says so and the host takes jobs.
+
+What a job gets on the host:
+
+- **A job directory**, `<work directory>/<job id>/`. The work directory defaults to `castor-jobs` under the account's home. Host commands run in it, with `$CASTOR_WORK` set to it.
+- **Containers, if the host has them.** If podman or docker works for that account, image jobs and [tools](Tools) run there with the job directory at `/work`, as on an agent. The container network defaults to `host`; a command's own `--network` wins. Otherwise commands run in the host's shell (`/bin/sh`), so their tools must be installed there.
+- **Variables** go into an owner-only file that the job's script reads and deletes before your command starts. Values never appear on a command line, so they don't show up in `ps`. Variable files are in `.castor/` while the job runs and are removed afterwards.
+- **Artifacts:** a command's declared outputs and anything under `artifacts/` are copied back over SFTP to the card.
+- **Cancel** stops the job's whole process group (and its container). **Interactive jobs** get a terminal, so Take control works.
+
+**Host keys** are trusted on first use: Castor remembers the key the host presents the first time it connects. If the key ever changes (the machine was reinstalled, its keys regenerated, or something else answers at that address), Castor stops connecting. The host's card then shows the old and new fingerprints, and an admin has to choose **Review and trust…** before it connects again.
+
+**Settings** (Edit on the host's card, under **More settings**): the work directory, the container network, whether commands may run in the host's shell, whether tools may install themselves on the host, and an on/off switch. Changing tags or slots applies at once. Changing anything about the connection reconnects, and a job running there at that moment is lost.
+
+**Limits.** Each running job uses one SSH channel, plus a few short-lived ones for file transfer and cancel. OpenSSH allows 10 per connection by default (`MaxSessions`), so keep a host's concurrent jobs well below that. If the connection drops, its running jobs are marked lost, as with an agent, and Castor reconnects.
 
 ## Concurrency
 
