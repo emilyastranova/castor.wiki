@@ -24,7 +24,7 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `list_alert_channels` | Chat and webhook channels alerts can go to: ids, names and kinds (no settings) | `GET /api/alert-channels/brief` | `projects:read` |
 | `list_people` | Everyone who can see a project, for alert people and `@mentions` | `GET /api/projects/{project_id}/people` | `projects:read` |
 | `set_card_alerts` | Set when a card's runs alert (`on`: `finish`, `failure` or `none`), to which `channels` and `people`, plus `long_minutes` and `decisions`; replaces the card's alert settings, and empty channels and people turn them off | `PATCH /api/tasks/{task_id}` | `projects:write` |
-| `run_card` | Run a command card now | `POST /api/tasks/{task_id}/run` | `jobs:write` |
+| `run_card` | Run a command card now; `agent_selector` (optional) sets where first, including `{"tags": [...], "all": true}` for every connected agent with the tags | `POST /api/tasks/{task_id}/run` | `jobs:write` |
 | `list_jobs` | A card's runs, newest first | `GET /api/tasks/{task_id}/jobs` | `jobs:read` |
 | `get_job` | A job's status, exit code, agent and times | `GET /api/jobs/{job_id}` | `jobs:read` |
 | `get_job_output` | A job's output as plain text (the end, if long) | `GET /api/jobs/{job_id}/output` | `jobs:read` |
@@ -33,7 +33,7 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `list_commands` | The command library | `GET /api/commands` | `library:read` |
 | `get_command` | One command with its arguments and outputs | `GET /api/commands/{command_id}` | `library:read` |
 | `list_playbooks` | The playbook library: ids, inputs and steps | `GET /api/playbooks` | `library:read` |
-| `run_playbook` | Start a playbook run in a project, with inputs | `POST /api/playbooks/{playbook_id}/run` | `playbooks:run` |
+| `run_playbook` | Start a playbook run in a project, with inputs and optionally `agent_selector` (with `all`, one run per agent) | `POST /api/playbooks/{playbook_id}/run` | `playbooks:run` |
 | `get_run` | A run: status, inputs, each step's status, steps waiting for a decision | `GET /api/playbook-runs/{run_id}` | `projects:read` |
 | `resolve_step` | Decide a paused step: `retry`, `continue`, `skip` or `fail`, with a note | `POST /api/playbook-runs/{run_id}/steps/{step_id}/resolve` | `playbooks:run` |
 | `list_assets` | What a project found (hosts, services, URLs, users…), filtered by type and `where` | `GET /api/projects/{project_id}/assets` | `assets:read` |
