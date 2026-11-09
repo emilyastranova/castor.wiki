@@ -38,6 +38,16 @@ Everything on these pages counts only what's in projects **you** can see. Names 
 
 Light and dark mode is the sun/moon button in the rail (**Light theme** / **Dark theme** in More on a phone). Your personal API tokens are under **API tokens** in the same menu ([API and Tokens](API-and-Tokens)).
 
+## Groups
+
+Admins put people in groups in **Settings → Groups**: a team, a client's testers, the on-call rota. A group has a name and an **@handle**. Handles and usernames share one namespace, so `@name` always means one thing.
+
+- **Mentioning a group:** typing `@` in a comment suggests groups as well as people. Mentioning one (`@red-team`) notifies everyone in it who can see the project; people in the group who can't see the project aren't notified. A group mention shows as a chip with a groups icon, highlighted when you're in the group.
+- **Sharing a project:** a project's **Members** dialog (on the board menu) has a **Groups** section. Everyone in a group the project is shared with can see it, as if each were a member, and can be assigned and mentioned there. The dialog marks people who see it "through @group". Removing someone from the group, or removing the group, takes away the projects they saw only through it.
+- **Following a sign-on group:** give a group a **Sign-on group** (a group name at your [single sign-on](Single-Sign-On) provider). Each time someone signs in through single sign-on, they're added to the group if the provider lists them in that group, and removed if it doesn't. This only happens when the provider sends groups at all. Groups without a sign-on group are managed by hand only.
+
+Exporting a project carries the handles of the groups it's shared with. Importing it shares it with the importing instance's groups that have the same handles, if there are any.
+
 ## Mentions and assignments
 
 - **Assigning** someone to a card notifies them: "*Name* assigned you *card*" (not when you assign yourself).

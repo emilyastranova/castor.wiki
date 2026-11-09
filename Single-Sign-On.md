@@ -35,6 +35,8 @@ To limit who can sign in:
 
 **Groups to roles** maps provider groups to Castor roles. When there are any mappings, a person's role follows their groups every time they sign in: the highest matching role, or the role for new accounts when none match. The last active admin is never demoted this way.
 
+Castor [groups](People-and-Notifications#groups) can follow provider groups too: give a group a **Sign-on group**, and each sign-in adds people to it or removes them from it to match the provider.
+
 ## Linking existing accounts
 
 With **Link to an existing account with the same email** on, someone signing in for the first time is linked to the Castor account that has their email, but only if the provider says the email is verified. Otherwise they get a new account. After the first sign-in, the link is by the provider's own id for them, so it holds even if their email changes.

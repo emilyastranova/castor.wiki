@@ -10,7 +10,7 @@ Every user has one role:
 | **operator** | Work in their projects (cards, runs, comments, assets), create projects, edit the command, tool, parser, playbook and variable libraries, and reveal secret variable values. |
 | **admin** | Everything, including users, agents and agent tokens, instance settings, alert channels, AI providers, deleting projects, and every project. |
 
-Projects are visible to admins and to the project's **members**. Whoever creates a project becomes a member; operators who are members, and admins, edit the member list. Everything under a project (board, cards, jobs, logs, attachments, playbook runs, activity) follows the project. Asking for something you can't see answers **404**, not 403, so ids of other projects' things don't leak. Realtime events of a project only reach the sockets of users who can see it.
+Projects are visible to admins, to the project's **members**, and to everyone in a **group** the project is shared with ([Groups](People-and-Notifications#groups)). Whoever creates a project becomes a member; operators who are members, and admins, edit the member list and the groups. Everything under a project (board, cards, jobs, logs, attachments, playbook runs, activity) follows the project. Asking for something you can't see answers **404**, not 403, so ids of other projects' things don't leak. Realtime events of a project only reach the sockets of users who can see it.
 
 A disabled user can't sign in, and their existing sessions stop working (checked on every request; their open sockets are closed).
 
