@@ -65,7 +65,7 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 
 | Area | Tools |
 | --- | --- |
-| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, timeout…), `delete_card`, `duplicate_card`, `card_history`, `list_attachments`, `delete_attachment`, `edit_comment`, `delete_comment` |
+| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, `group_assignees`, timeout…), `delete_card`, `duplicate_card`, `card_history`, `list_attachments`, `delete_attachment`, `edit_comment`, `delete_comment` |
 | Jobs and results | `list_recent_jobs`, `list_job_files`, `reparse_job`, `draft_parser`, `dismiss_parser_draft`, `explain_failure` |
 | Projects and boards | `get_project`, `create_project`, `update_project`, `delete_project`, `project_activity`, `list_activity`, `list_project_members`, `set_project_members`, `add_column`, `update_column`, `delete_column`, `list_clients`, `create_client`, `update_client`, `delete_client`, `dashboard_summary`, `dashboard_feed` |
 | Notes | `list_notes`, `create_note`, `update_note`, `delete_note`, `note_history`, `restore_note`, `reorder_notes` |

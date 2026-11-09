@@ -148,7 +148,7 @@ The Fields tab holds free key/value pairs such as CVSS, asset owner or ticket ID
 ## Priority, assignees and tags
 
 - **Priority**: None, Low, Medium or High. Shown on the card as signal bars; the list view sorts by it.
-- **Assignees**: chosen from the people who can see the project (members and admins), with **Assign to me**. Newly assigned people get a notification (not when you assign yourself). Cards show assignee avatars, and the board's **Assigned to me** filter uses them.
+- **Assignees**: chosen from the people who can see the project (members and admins), with **Assign to me**, or [groups](People-and-Notifications#groups) (listed under the people; a group's people who can see the project share the card). Newly assigned people get a notification (not when you assign yourself). Cards show assignee avatars and a groups badge per group, and the board's **Assigned to me** filter counts both.
 - **Tags**: type one and press **Enter**, **comma**, **space** or **Tab** to make it a pill. As you type, tags already used on cards are suggested, this project's first and then by how often they're used:
   - **Enter** takes the highlighted suggestion when it starts with what you typed; otherwise it adds what you typed.
   - **Space** and **comma** always add exactly what you typed, as a new tag if nobody has used it yet.
@@ -179,7 +179,7 @@ Cards also have a `due_at` date in the data model and the API, but the web UI do
 
 | Switch | Copies |
 | --- | --- |
-| Keep the assignees | The assignees (on by default) |
+| Keep the assignees | The assignees, people and groups (on by default) |
 | Comments | Comments as they were (authors and times kept, mentions not notified again) |
 | Files and screenshots | Uploads; links to them in the description and comments are rewritten |
 | Output | Finished runs with their logs, parsed results and artifacts |

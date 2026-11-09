@@ -44,9 +44,10 @@ Admins put people in groups in **Settings → Groups**: a team, a client's teste
 
 - **Mentioning a group:** typing `@` in a comment suggests groups as well as people. Mentioning one (`@red-team`) notifies everyone in it who can see the project; people in the group who can't see the project aren't notified. A group mention shows as a chip with a groups icon, highlighted when you're in the group.
 - **Sharing a project:** a project's **Members** dialog (on the board menu) has a **Groups** section. Everyone in a group the project is shared with can see it, as if each were a member, and can be assigned and mentioned there. The dialog marks people who see it "through @group". Removing someone from the group, or removing the group, takes away the projects they saw only through it.
+- **Assigning a group:** a card's **Assignees** menu lists groups under the people. A card assigned to a group is everyone's in it who can see the project: it counts on their Home, matches the board's **Assigned to me** filter and `is:mine` in search, and they're told when a job on it waits for input. Assigning a group notifies those people ("*Name* assigned @group (you're in it)"), except you and anyone already assigned by name. Who's in the group is read at the time, so someone added later has the card too.
 - **Following a sign-on group:** give a group a **Sign-on group** (a group name at your [single sign-on](Single-Sign-On) provider). Each time someone signs in through single sign-on, they're added to the group if the provider lists them in that group, and removed if it doesn't. This only happens when the provider sends groups at all. Groups without a sign-on group are managed by hand only.
 
-Exporting a project carries the handles of the groups it's shared with. Importing it shares it with the importing instance's groups that have the same handles, if there are any.
+Exporting a project carries the handles of the groups it's shared with or whose cards it assigns to. Importing it shares it with, and assigns cards to, the importing instance's groups that have the same handles, if there are any.
 
 ## Mentions and assignments
 
@@ -68,11 +69,11 @@ What notifies you:
 
 | Notification | Who gets it |
 | --- | --- |
-| A card assigned to you | The new assignees |
+| A card assigned to you | The new assignees, and the people of a newly assigned group who can see the project |
 | A mention in a comment | The people mentioned |
 | A playbook step needs a decision | Everyone who can see the project |
 | A playbook run succeeded or failed | Everyone who can see the project |
-| A job is waiting for input | Whoever started it, the card's creator, its assignees and **Notify me** people (and the run's starter for a playbook step) |
+| A job is waiting for input | Whoever started it, the card's creator, its assignees (and assigned groups' people) and **Notify me** people (and the run's starter for a playbook step) |
 | A card you asked about finished | People who turned on **Notify me** on the card, except whoever finished it |
 | An asset trigger wants approval | Everyone who can see the project |
 
