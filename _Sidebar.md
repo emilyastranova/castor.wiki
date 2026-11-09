@@ -33,3 +33,4 @@
 **Reference**
 - [Playbook spec](https://github.com/emilyastranova/castor/blob/main/docs/PLAYBOOK_SPEC.md)
 - [Architecture](https://github.com/emilyastranova/castor/blob/main/docs/ARCHITECTURE.md)
+- [Roadmap](https://github.com/emilyastranova/castor/blob/main/docs/ROADMAP.md)
