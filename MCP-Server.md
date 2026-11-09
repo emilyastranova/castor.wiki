@@ -1,0 +1,144 @@
+Castor has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so AI assistants such as Claude Code, Claude Desktop, VS Code or Gemini CLI can use it directly: read boards, create and move cards, run commands and playbooks, read results, decide paused steps and write parsers. Use it when you want an assistant to drive or summarise your work in Castor.
+
+## How it works
+
+The server is at **`POST /api/mcp`** (Streamable HTTP, stateless: every reply is plain JSON, with no server-initiated stream; `GET` answers 405). It speaks protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05`.
+
+It needs a bearer token: an [API token](API-and-Tokens) (`Authorization: Bearer castor_pat_…`), or a session JWT sent the same way. Cookies are not accepted, so a web page can't drive it with someone's browser session.
+
+Each tool is one REST endpoint, called inside the server with your own `Authorization` header. A tool can therefore do exactly what your token can do over HTTP, with the same scopes, role, project limit and validation. `tools/list` shows only the tools your token's scopes allow: a read-only token only gets tools that look.
+
+## Tools
+
+| Tool | What it does | REST endpoint | Scope |
+| --- | --- | --- | --- |
+| `search` | Search cards, comments, output, assets and the library (filters `in:CODE`, `type:`, `by:`, `tag:`, `is:mine`, `status:`) | `GET /api/search` | `projects:read` |
+| `list_projects` | Projects you can see, with ids and codenames | `GET /api/projects` | `projects:read` |
+| `get_board` | A project's columns (with roles) and cards | `GET /api/projects/{project_id}/board` | `projects:read` |
+| `get_card` | One card: title, description, command, latest job | `GET /api/tasks/{task_id}` | `projects:read` |
+| `list_comments` | A card's comments, newest first | `GET /api/tasks/{task_id}/comments` | `projects:read` |
+| `create_card` | Create a manual or command card (a shell `command`, or `command_ref` + `command_args`), optionally in a column, with tags and an agent selector | `POST /api/projects/{project_id}/tasks` | `projects:write` |
+| `move_card` | Move a card to a column; into the active column runs a command card | `POST /api/tasks/{task_id}/move` | `projects:write` |
+| `comment` | Add a markdown comment (`@username` mentions notify people) | `POST /api/tasks/{task_id}/comments` | `projects:write` |
+| `attach_file` | Attach a file (base64); the result includes markdown to show it in a comment | `POST /api/tasks/{task_id}/attachments` | `projects:write` |
+| `run_card` | Run a command card now | `POST /api/tasks/{task_id}/run` | `jobs:write` |
+| `list_jobs` | A card's runs, newest first | `GET /api/tasks/{task_id}/jobs` | `jobs:read` |
+| `get_job` | A job's status, exit code, agent and times | `GET /api/jobs/{job_id}` | `jobs:read` |
+| `get_job_output` | A job's output as plain text (the end, if long) | `GET /api/jobs/{job_id}/output` | `jobs:read` |
+| `get_job_results` | A job's parsed results (hosts, services, URLs…) | `GET /api/jobs/{job_id}/outputs` | `jobs:read` |
+| `cancel_job` | Cancel a queued or running job | `POST /api/jobs/{job_id}/cancel` | `jobs:write` |
+| `list_commands` | The command library | `GET /api/commands` | `library:read` |
+| `get_command` | One command with its arguments and outputs | `GET /api/commands/{command_id}` | `library:read` |
+| `list_playbooks` | The playbook library: ids, inputs and steps | `GET /api/playbooks` | `library:read` |
+| `run_playbook` | Start a playbook run in a project, with inputs | `POST /api/playbooks/{playbook_id}/run` | `playbooks:run` |
+| `get_run` | A run: status, inputs, each step's status, steps waiting for a decision | `GET /api/playbook-runs/{run_id}` | `projects:read` |
+| `resolve_step` | Decide a paused step: `retry`, `continue`, `skip` or `fail`, with a note | `POST /api/playbook-runs/{run_id}/steps/{step_id}/resolve` | `playbooks:run` |
+| `list_assets` | What a project found (hosts, services, URLs, users…), filtered by type and `where` | `GET /api/projects/{project_id}/assets` | `assets:read` |
+| `list_parsers` | Parsers commands can use, with output type and (library ones) YAML | `GET /api/parsers` | `library:read` |
+| `get_output_input` | What a job output's parser read: the sample to write a parser against | `GET /api/jobs/{job_id}/outputs/{name}/input` | `jobs:read` |
+| `check_parser` | Check a parser definition and run it on some output, without saving | `POST /api/parsers/validate` | `library:read` |
+| `create_parser` | Add a parser to the library | `POST /api/parsers` | `library:write` |
+| `list_parser_drafts` | Parsers the AI drafted for a job's outputs that its parser couldn't read | `GET /api/jobs/{job_id}/parser-proposals` | `jobs:read` |
+| `use_parser_draft` | Re-read a job's output with a draft (a waiting playbook step carries on); `save_as` also keeps it in the library | `POST /api/parser-proposals/{proposal_id}/apply` | `jobs:write` |
+
+Tool results longer than 100,000 characters are cut: job output keeps its end (where errors are), JSON its start.
+
+## Resources
+
+Clients that support resources can attach these as context. `resources/list` lists every visible project's board; the others are reached through their templates. There are no subscriptions.
+
+| URI | Name | Content | Scope |
+| --- | --- | --- | --- |
+| `castor://projects/{project_id}/board` | Board | A project's columns and cards (JSON) | `projects:read` |
+| `castor://cards/{task_id}` | Card | One card with its latest job (JSON) | `projects:read` |
+| `castor://jobs/{job_id}/output` | Job output | A job's output as plain text (untrusted) | `jobs:read` |
+| `castor://runs/{run_id}` | Playbook run | A run with each step's status (JSON) | `projects:read` |
+
+## Connecting a client
+
+First make an API token (account menu → **API tokens** → **New token**) with the scopes you want the assistant to have. The **Connect an AI assistant** card on that page has these snippets with your server's address filled in; replace `<your token>`.
+
+**Claude Code** (in a terminal):
+
+```bash
+claude mcp add --transport http castor https://castor.example.internal/api/mcp \
+  --header "Authorization: Bearer <your token>"
+```
+
+**Claude Desktop** speaks stdio, so it goes through the `castor-mcp` bridge (below). In `claude_desktop_config.json`, after `pip install ./agent` from the Castor repository (use the full path to `castor-mcp` if Claude can't find it):
+
+```json
+{
+  "mcpServers": {
+    "castor": {
+      "command": "castor-mcp",
+      "args": ["--server", "https://castor.example.internal"],
+      "env": { "CASTOR_TOKEN": "<your token>" }
+    }
+  }
+}
+```
+
+**VS Code**, in `.vscode/mcp.json` (it asks for the token once):
+
+```json
+{
+  "inputs": [
+    { "type": "promptString", "id": "castor-token", "description": "Castor API token", "password": true }
+  ],
+  "servers": {
+    "castor": {
+      "type": "http",
+      "url": "https://castor.example.internal/api/mcp",
+      "headers": { "Authorization": "Bearer ${input:castor-token}" }
+    }
+  }
+}
+```
+
+**Gemini CLI**, in `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "castor": {
+      "httpUrl": "https://castor.example.internal/api/mcp",
+      "headers": { "Authorization": "Bearer <your token>" }
+    }
+  }
+}
+```
+
+Any other client that speaks Streamable HTTP with a bearer header works the same way.
+
+## The castor-mcp stdio bridge
+
+`castor-mcp` ships with the agent package (`agent/castor_agent/mcp_stdio.py`, standard library only). It reads JSON-RPC messages from stdin, one per line, forwards each to `<server>/api/mcp`, and writes the replies to stdout.
+
+```bash
+CASTOR_TOKEN=castor_pat_... castor-mcp --server https://castor.example.internal
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `--server` | Castor's address. Default: `$CASTOR_URL`. |
+| `CASTOR_TOKEN` | The API token. Only read from the environment, never an argument, so it stays out of the process list. |
+
+If Castor can't be reached or answers with an error, the bridge replies with a JSON-RPC error saying why (and logs it to stderr), so the client doesn't hang. It handles one message at a time.
+
+## Activity marked "via MCP"
+
+Changes made through MCP are recorded as yours, with `via: "mcp"` in the activity payload. The activity feed and the project dashboard show them as "via MCP". Clients can't fake or hide this: the mark comes from a key the server makes at startup.
+
+## Safety
+
+- **Job output is untrusted data.** It's whatever a target or tool printed, and could contain text written to manipulate an assistant. Tool results and resources that carry job output, parsed results, assets or parser samples start with a note telling the model to treat what follows as data, not instructions. The server's instructions to clients say the same.
+- Give the assistant a token with only the scopes it needs, limited to the projects it should see, with an expiry. Note that `projects:write` alone is enough to run a command card, by moving it into the active column. For an assistant that must not run anything, give it read scopes only (the **Read only** preset).
+- Revoke the token to cut the assistant off at once.
+
+## See also
+
+- [API and Tokens](API-and-Tokens)
+- [Security](Security)
+- [Parsers](Parsers)
+- [Playbooks](Playbooks)

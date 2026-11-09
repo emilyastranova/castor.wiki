@@ -1,0 +1,193 @@
+A card is one piece of work on a project's board. A **manual** card (a "human task") is something a person does; a **command** card is a shell command an agent runs. A playbook run also shows as one card. This page covers creating cards, the card dialog and everything on it.
+
+![A command card](https://raw.githubusercontent.com/emilyastranova/castor/main/.github/assets/screenshots/card.png)
+
+## Manual and command cards
+
+| | Manual card | Command card |
+| --- | --- | --- |
+| Icon | person | terminal |
+| Runs | never | when moved into the active column (In Progress), or with **Run** |
+| Tabs | Comments, Attachments, Fields, History | Output first, then the same |
+
+You can change a card's kind later with **Convert to command** / **Convert to human task** in the card menu (not for run or step cards).
+
+## Creating a card
+
+**New card** in the board header (a **+** button on phones), or the **+** on a column, opens the New card dialog. Pick **Human task** or **Command**, then fill in:
+
+| Field | Notes |
+| --- | --- |
+| Title | Required. Picking a library command fills it with the command's name if it's empty. |
+| Description | Markdown. |
+| Column | Defaults to the column you clicked, else the `todo` column, else the first one. |
+| Priority | None, Low, Medium, High (shown as signal bars). |
+| Tags | Comma separated, e.g. `automation, web`. |
+
+For a command card, choose where the command comes from:
+
+- **From library**: pick a command from the [Commands](Commands) library (your own first, then built-ins; type to search by name, id, tag or tool). Its argument form appears, plus a variable picker if the command has variable slots. See [Command arguments](#command-arguments).
+- **Custom shell**: type the command line yourself. It runs in `/bin/sh` on the agent, in its own `/work` directory; files the command writes under `/work/artifacts` come back to the card. Optionally give a **Container image** (empty means the agent's own shell, which the agent must allow with `--allow-host`) and **Container flags** passed to `docker run` / `podman run`.
+
+Both have **Agent** (**Any available agent**, or a specific one) and **Run when moved to In Progress** (on by default). If you create a command card straight into the active column with that switch on, it is dispatched as soon as it is created.
+
+Other ways cards appear:
+
+- **Running a playbook** creates one run card in In Progress. See [Playbooks](Playbooks) and [Run cards](#run-cards-for-playbooks).
+- **Asset triggers** create command cards (tagged `trigger`) for new or changed assets. See [Assets](Assets).
+- **Duplicating** a card. See [Duplicating a card](#duplicating-a-card).
+- The [API](API-and-Tokens) and the [MCP server](MCP-Server) (`create_card`).
+
+## The card dialog
+
+Click a card to open it. The card stays in the address (`?task=<id>`), so **Copy link** in the card menu gives a link straight to it. Esc or **×** closes it.
+
+The header has the title (click to edit, Enter to save), the latest run's status, when it was created and updated, **Run** / **Re-run** / **Cancel** for command cards, the card menu (⋮) and close. On narrow screens a row of chips under the title shows the column (a menu that moves the card), priority and assignee count.
+
+Below that: the command form (command cards), the **Description** (markdown; **Edit** / **Done**), then the tabs.
+
+| Tab | What's there |
+| --- | --- |
+| Run | Playbook run cards only: the run's state, inputs, decisions to answer, the live graph and the steps. See [Playbooks](Playbooks). |
+| Output | Command cards: one chip per run, the console or parsed results of the selected run, and files from that run. See [Jobs and Output](Jobs-and-Output). |
+| Comments | The discussion, newest first under the box. |
+| Attachments | Uploads, screenshots and job artifacts. |
+| Fields | Custom fields. |
+| History | The card's activity: created, moved, run, assigned and so on, with who and when. |
+
+A card opens on the tab a link asks for (`?tab=`, `?comment=`), otherwise Run for run cards, Output for command cards, Comments for manual cards.
+
+The side column (below the tabs on narrow screens) has **Column**, **Priority**, **Assignees**, **When it finishes** (see [Notifications when it finishes](#notifications-when-it-finishes)), **Tags** and **Details** (kind, last run, agent, id).
+
+Fields save when you leave them (blur), and only fields you actually typed in. Viewers see everything read-only.
+
+### Card menu
+
+| Item | What it does |
+| --- | --- |
+| Convert to command / Convert to human task | Changes the kind |
+| Detach from library | Library-linked cards only; see below |
+| Chat alerts… | Choose chat channels for this card; see [Alerts](Alerts) |
+| Duplicate… | Copy the card (not for run or step cards) |
+| Run again… | Run cards: start the playbook again with the same inputs |
+| Copy link | Copies the card's URL |
+| Delete card | Deletes it with its comments, attachments and job history (asks first) |
+
+## The command form
+
+A command card shows its command at the top of the dialog:
+
+- **Command**: the command line. Edit it and leave the field to save.
+- **Container image** (or **Tool**, a link into the [Library](Tools), when the card's command names a tool: the tool decides where it runs).
+- **Container flags**: shown while an image is set.
+- **Agent**: any available agent, or one by name (with its host, OS and tags).
+- **Run when moved to In Progress**.
+- **Interactive terminal**: runs the job under a real terminal, so you can type into it. Locked on when the library command asks for one (`tty: true`). See [Jobs and Output](Jobs-and-Output#interactive-terminals).
+- **Timeout (s)**: the job is stopped after this many seconds. Empty means no timeout.
+
+On a phone, a command card that has already run opens with this form folded to one line (its name and command line); tap **Edit** to unfold it.
+
+### Library-linked cards and detached cards
+
+A card made **From library** points at a library command (`command_ref`) and keeps its argument values (`command_args`). The server renders the command line from the definition and the arguments, shell-quoting every value, so a value is always exactly one shell word. The form shows the command's name and whether it's **built-in** or **yours**.
+
+Change arguments in the form, then **Save arguments** (or **Discard**). **Run** is disabled while there are unsaved arguments. The rendered command is shown under the arguments as you type ("Will run in …").
+
+**Detach from library** (card menu) cuts the link: the rendered command line stays on the card as a plain shell command you edit by hand, and the card's variable bindings are dropped. The UI has no way to link it again; make a new card from the library instead.
+
+### Command arguments
+
+The argument form follows the command's definition (see [Commands](Commands)):
+
+| Argument | Input |
+| --- | --- |
+| boolean | A switch. With a `flag`, the hint says "adds `--flag`". |
+| with `choices` | A dropdown; optional ones have **(default)**. Choices can come from a variable set (`choices_from`). |
+| string, list | A text field (lists: one per line or comma separated). Its list button offers saved lists, import from a file or paste, and **From assets…**. You can also drop a file on it. |
+| number and others | A text field. |
+
+`required` arguments are marked `*`, and an argument with `show_if` appears only while the boolean it names is on. The server checks the values when you save or create; errors show under each field.
+
+A string or list argument can be **linked** instead of typed:
+
+- **A saved list** (a variable set with a list field): "Linked: edits to this list apply the next time the card runs". See [Variables and the Vault](Variables-and-the-Vault).
+- **The project's assets**, e.g. "Hosts where smb_signing:false → Address". Each run uses the assets as they are then. See [Assets](Assets#assets-as-command-arguments).
+
+**Unlink** turns either back into typed values.
+
+If the command has variable slots (credentials, keys...), a variable picker below the arguments binds each slot to a variable set, or lets you **Enter manually…** a one-off value. Values never appear on the card's command line. See [Variables and the Vault](Variables-and-the-Vault).
+
+## Running and cancelling
+
+- **Run** (or **Re-run** after a failure) saves any edited command, image or timeout first, moves the card into the active column if the project has one, and queues a job. It refuses while a job for the card is already queued or running.
+- Moving the card into the active column does the same when **Run when moved to In Progress** is on.
+- **Cancel** (header, phone bottom bar, or the console's stop button) cancels the active job.
+
+What happens next is on [Jobs and Output](Jobs-and-Output).
+
+## Comments
+
+The Comments tab has a box at the top and the thread below it, newest first.
+
+- **Markdown** is rendered (code, lists, links, images).
+- **Ctrl+Enter** (Cmd+Enter) posts; the **Comment** button does too.
+- **@mentions**: type `@` to get suggestions from the people who can see the project. Arrow keys move, Enter or Tab inserts `@username`, Esc closes the list. The server reads `@username` outside code, stores who was mentioned and notifies them (editing a comment notifies only people it adds). Mentions show as chips, yours highlighted; a comment that mentions you is marked **Mentions you**.
+- **Pasted images**: paste an image into the box and Castor asks for a name, uploads it as a screenshot attachment of the card and inserts it into the comment as markdown.
+- You can **edit** and **delete** your own comments (admins can do it to anyone's). In the edit box, Ctrl+Enter saves and Esc cancels the edit without closing the card. Edited comments show "· edited". Deleting a comment keeps the images it embedded in Attachments.
+
+A notification about a comment opens the card on it (`?comment=<id>`) and flashes it.
+
+## Attachments
+
+**Upload** adds files; you can also paste a screenshot anywhere in the card. Images show as a grid (click to view full size, arrow keys between them), other files as a list with size and age. Artifacts a job uploaded are attachments too (and appear under "Files from this run" on the Output tab). Deleting asks first, and warns when a comment embeds that image.
+
+## Custom fields
+
+The Fields tab holds free key/value pairs such as CVSS, asset owner or ticket ID. Type a **Field** and **Value** and press **Add**; edit a value in place; remove one with its delete button. Search matches custom field values.
+
+## Priority, assignees and tags
+
+- **Priority**: None, Low, Medium or High. Shown on the card as signal bars; the list view sorts by it.
+- **Assignees**: chosen from the people who can see the project (members and admins), with **Assign to me**. Newly assigned people get a notification (not when you assign yourself). Cards show assignee avatars, and the board's **Assigned to me** filter uses them.
+- **Tags**: comma separated. Shown on the card (first three), matched by the board filter, and searchable with `tag:` in Ctrl+K.
+
+Cards also have a `due_at` date in the data model and the API, but the web UI doesn't show or set it yet.
+
+## Notifications when it finishes
+
+**When it finishes** in the side column:
+
+- **Notify me**: an in-app (and desktop, if allowed) notification when the card finishes: its run ends, its playbook run ends, or (a manual card) it's moved to Done. You aren't notified about what you finished yourself. The panel says how many others will be notified.
+- **Chat alerts**: send the card's result to chat channels (Slack, Google Chat, ntfy...). See [Alerts](Alerts).
+
+## Duplicating a card
+
+**Duplicate…** in the card menu copies the card to the top of the project's To Do column (`services.duplicate_task`). The copy never runs by itself. You always get the blueprint: title, description, kind, command or library command with its arguments (list and asset references stay references), tool or image, container flags, agent, timeout, run-on-move, priority, tags, custom fields and variable bindings (one-off variable sets are copied, not shared). Switches add:
+
+| Switch | Copies |
+| --- | --- |
+| Keep the assignees | The assignees (on by default) |
+| Comments | Comments as they were (authors and times kept, mentions not notified again) |
+| Files and screenshots | Uploads; links to them in the description and comments are rewritten |
+| Output | Finished runs with their logs, parsed results and artifacts |
+
+The copy's history says where it came from. A playbook run card offers **Run again…** instead, and step cards can't be duplicated.
+
+## Run cards for playbooks
+
+A playbook run is one card on the board, not a card per step. It is created in In Progress, shows a progress bar and its state (Running · done/total, Needs you, Done, Failed, Cancelled), and moves to Review once when the run ends (unless someone moved it). It opens on the **Run** tab: inputs, decisions waiting for you, the graph and the step list. A step opens as its own card on top of the run card (`?task=<run card>&step=<step card>`), with its console, results, files and comments; old links to a step card redirect there. Step cards never appear on the board.
+
+Comments, attachments and history on the run card are about the run as a whole. See [Playbooks](Playbooks).
+
+## History
+
+The History tab lists the card's activity events newest first: created, edited, moved (including automatic moves), runs started, finished, cancelled, assignments, duplicates, AI edits. Actions done through an AI assistant over MCP say "via MCP". The project's whole timeline is on its Home ([Projects and Boards](Projects-and-Boards#the-projects-home)).
+
+## See also
+
+- [Projects and Boards](Projects-and-Boards)
+- [Jobs and Output](Jobs-and-Output)
+- [Commands](Commands)
+- [Playbooks](Playbooks)
+- [Variables and the Vault](Variables-and-the-Vault)
+- [Alerts](Alerts)

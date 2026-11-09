@@ -1,0 +1,35 @@
+**[Home](Home)**
+
+**Running Castor**
+- [Installation](Installation)
+- [Agents](Agents)
+- [Configuration](Configuration)
+- [Security](Security)
+- [Troubleshooting](Troubleshooting)
+
+**Using Castor**
+- [Projects and Boards](Projects-and-Boards)
+- [Cards](Cards)
+- [Jobs and Output](Jobs-and-Output)
+- [People and Notifications](People-and-Notifications)
+- [Assets](Assets)
+- [Search and Shortcuts](Search-and-Shortcuts)
+- [On a Phone](Using-Castor-on-a-Phone)
+
+**Library**
+- [Commands](Commands)
+- [Tools](Tools)
+- [Parsers](Parsers)
+- [Variables and the Vault](Variables-and-the-Vault)
+
+**Automation**
+- [Playbooks](Playbooks)
+- [AI](AI)
+- [Alerts](Alerts)
+- [API and Tokens](API-and-Tokens)
+- [MCP Server](MCP-Server)
+- [Import and Export](Import-and-Export)
+
+**Reference**
+- [Playbook spec](https://github.com/emilyastranova/castor/blob/main/docs/PLAYBOOK_SPEC.md)
+- [Architecture](https://github.com/emilyastranova/castor/blob/main/docs/ARCHITECTURE.md)

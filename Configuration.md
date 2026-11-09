@@ -1,0 +1,121 @@
+Castor is configured in two places. **Server settings** are environment variables with the `CASTOR_` prefix, read when the server starts; they cover ports, the database, secrets, storage and limits. **Instance settings** are the few things admins change in the UI under **Settings**, stored in the database. This page lists both, plus the web UI's own variables. Agent flags are on the [Agents](Agents#command-line-flags) page.
+
+## How server settings are read
+
+The server uses `pydantic-settings` ([`server/castor_server/config.py`](https://github.com/emilyastranova/castor/blob/main/server/castor_server/config.py)):
+
+- Each setting is an environment variable named `CASTOR_` plus the setting name in upper case, for example `CASTOR_DATABASE_URL`.
+- A `.env` file in the directory the server starts in is read too. Real environment variables win.
+- List values (`CASTOR_CORS_ORIGINS`) are written as JSON: `'["https://castor.example.internal"]'`.
+- Booleans accept `true`/`false` (and `1`/`0`).
+- Changing a setting needs a server restart.
+
+**With compose**, only the variables named in the server's `environment:` block of `compose.yaml` reach the server container; `.env` feeds that block, it isn't read inside the container. To set anything else, add it to the block (or a compose override file). [Installation](Installation#what-env-controls) lists what `.env` sets.
+
+## Server settings reference
+
+### Server
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_HOST` | `0.0.0.0` | Address `castor-server` listens on. |
+| `CASTOR_PORT` | `8000` | Port it listens on (API, `/ws/ui`, `/ws/agent`). |
+| `CASTOR_LOG_LEVEL` | `info` | Log level for the server and uvicorn. |
+| `CASTOR_CORS_ORIGINS` | `["http://localhost:5173"]` | Origins allowed to call the API cross-origin with credentials. Compose sets `["http://localhost:8080"]`. Behind the bundled proxy the UI and API share one origin. |
+
+### Database
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_DATABASE_URL` | `sqlite+aiosqlite:///./data/castor.db` | SQLAlchemy async URL. SQLite (`sqlite+aiosqlite:///path`) or Postgres (`postgresql+asyncpg://user:pass@host:5432/db`). Compose points it at its Postgres service. See [Installation](Installation#sqlite-or-postgres). |
+| `CASTOR_AUTO_MIGRATE` | `true` | Apply database migrations on startup. |
+| `CASTOR_DB_NULL_POOL` | `false` | Use no connection pool. Meant for tests that run on several event loops; SQLite always uses no pool. |
+
+### Sign-in and sessions
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_SECRET_KEY` | `change-me-castor-dev-secret` | Signs session tokens (HS256 JWT). Set a long random value. Changing it signs everyone out. It does not affect the vault. |
+| `CASTOR_SESSION_TTL_HOURS` | `168` (7 days) | How long a login lasts (cookie and token expiry). |
+| `CASTOR_COOKIE_NAME` | `castor_session` | Name of the session cookie. |
+| `CASTOR_COOKIE_SECURE` | `false` | Mark the cookie `Secure`, so browsers only send it over HTTPS. Turn on when Castor is served over HTTPS. |
+| `CASTOR_ADMIN_USERNAME` | `admin` | Username of the first admin, created only when the database has no users. |
+| `CASTOR_ADMIN_PASSWORD` | `castor` | That admin's password. |
+
+### Agents and dispatch
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_AGENT_SECRET` | `change-me-agent-secret` | The shared secret agents can connect with. An empty value disables it. |
+| `CASTOR_ALLOW_SHARED_AGENT_SECRET` | `true` | Accept the shared secret as well as per-agent tokens. Turn off once every agent has a token. |
+| `CASTOR_AGENT_HEARTBEAT_INTERVAL` | `15` | Seconds between agent heartbeats; sent to each agent when it connects. |
+| `CASTOR_AGENT_OFFLINE_AFTER` | `45` | Defined in the settings (seconds without a heartbeat before an agent counts as offline) but not read by the current server: an agent goes offline when its connection closes. |
+| `CASTOR_DISPATCH_INTERVAL` | `5.0` | Seconds between dispatcher passes when nothing wakes it sooner (a new job, an agent connecting, a job finishing). |
+
+### Storage and uploads
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_DATA_DIR` | `./data` | Server data directory: `uploads/` (attachments and artifacts), `avatars/`, `imports/`, `vault.key` if generated, and SQLite's `backups/`. Compose uses `/data` (the `serverdata` volume). |
+| `CASTOR_ARTIFACT_MAX_BYTES` | `104857600` (100 MB) | Largest artifact file an agent may upload. |
+| `CASTOR_ARTIFACT_MAX_FILES` | `200` | Most artifact files one job may keep. |
+| `CASTOR_ARTIFACT_UPLOAD_WINDOW_S` | `600` | Seconds after a job finishes during which its artifacts are still accepted. |
+
+### Vault and variables
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_VAULT_KEY` | unset | Fernet key (URL-safe base64, 32 bytes) that encrypts variable-set secrets and files, alert channel secrets and AI provider keys. Unset: generated once into `<data_dir>/vault.key` with owner-only permissions. Losing it makes every stored secret unreadable, so back it up with the database. See [Security](Security#the-vault). |
+| `CASTOR_VARIABLE_FILE_MAX_BYTES` | `1048576` (1 MB) | Largest file a variable set's file field may hold. |
+
+### Notifications
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_NOTIFY_WEBHOOKS` | empty | Comma-separated URLs that also receive notifications (a step waiting for a decision, a run finishing). Slack and Discord incoming webhooks and ntfy topics (`https://ntfy.sh/<topic>`) get their own format; anything else gets JSON. Posted from a background thread, so a dead webhook never blocks a run. |
+| `CASTOR_PUBLIC_URL` | empty | Where people reach the UI (e.g. `https://castor.example.internal`). Makes links in webhook and alert messages absolute. Compose defaults it to `http://localhost:8080`. |
+
+Per-channel alerts (Slack, email, generic webhooks with rules) are configured in the UI instead; see [Alerts](Alerts).
+
+### Built-in libraries
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_COMMANDS_DIR` | `commands/` in the repository | Built-in command definitions (`*.yaml`), synced into the library at startup. |
+| `CASTOR_TOOLS_DIR` | `tools/` in the repository | Built-in tool definitions, synced at startup. |
+| `CASTOR_PLAYBOOKS_DIR` | `playbooks/` in the repository | Built-in playbooks, synced at startup. |
+
+Compose mounts the repository's folders read-only at `/commands`, `/tools` and `/playbooks`. A built-in whose file is removed is retired at the next start; cards that used it keep their command line. See [Commands](Commands), [Tools](Tools) and [Playbooks](Playbooks).
+
+## Instance settings (Settings → General)
+
+Admins change these in the UI. They apply to everyone on the instance, are stored in the database (`app_settings`), and take effect without a restart. A stored value that no longer fits its limits falls back to the default.
+
+| Setting | UI | Default | What it does |
+| --- | --- | --- | --- |
+| `notes_per_project` | **Settings → General → Pinned notes per project** | `4` (1 to 12) | How many pinned notes a project's Home can have. More than 4 wraps onto a second row of the dashboard. |
+| `ai_chains` | **Settings → AI → Models** | none | The LLM models Castor uses per purpose, tried in order (later ones are fallbacks): `default` for generating things, `resolver` for deciding paused playbook steps (empty: use `default`). Each entry is a provider and a model name. See [AI](AI). |
+
+Other admin pages under **Settings** (Users, API tokens, Alerts, AI providers, Activity log, Import and export) hold data rather than settings; they're covered on their own pages.
+
+## Web UI variables
+
+The web container (SvelteKit's Node adapter) reads:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `API_INTERNAL_URL` | `http://localhost:8000` | Where the web server sends its own server-side `/api/*` requests (page loads), forwarding the browser's session cookie. Compose sets `http://server:8000`. |
+| `PORT` | `3000` (the adapter's default; compose sets `"3000"`) | Port the web server listens on. |
+
+In development, Vite's dev server proxies `/api` and `/ws` to `CASTOR_API_URL` (default `http://localhost:8000`); set it to run a second UI against another API.
+
+## Compose-only variables
+
+These are read by `compose.yaml`, not by the server: `CASTOR_DB_PASSWORD` (Postgres password), `CASTOR_HTTP_PORT` (published port, default 8080), `CONTAINER_SOCKET` (socket mounted into the in-stack agent), and the in-stack agent's `CASTOR_AGENT_NAME`, `CASTOR_AGENT_TOKEN`, `CASTOR_AGENT_TAGS` and `CASTOR_AGENT_RUNTIME`.
+
+## See also
+
+- [Installation](Installation)
+- [Agents](Agents#command-line-flags): agent flags and their environment variables
+- [Security](Security): which settings to change before exposing Castor
+- [Variables and the Vault](Variables-and-the-Vault)

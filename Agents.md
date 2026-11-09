@@ -1,0 +1,185 @@
+An agent is the process that runs Castor's jobs. It connects out to the server over a WebSocket, says what it can do, and waits. When a command card enters the active column, the server's dispatcher picks a matching agent and sends it the job; the agent runs it in a container (podman or docker) or in its own shell, streams the output back into the card, and uploads the files the job produced.
+
+You need at least one agent before command cards can run. Run them on machines that can reach both the Castor server and the targets you want to work on: a jump box, a lab VM, a CI runner.
+
+## Installing
+
+The agent is the `castor-agent` package in [`agent/`](https://github.com/emilyastranova/castor/tree/main/agent). Its only dependency is `websockets`, so it installs on almost any host with Python 3.10 or later:
+
+```bash
+git clone https://github.com/emilyastranova/castor.git
+pip install ./castor/agent
+castor-agent --help
+```
+
+The package also installs `castor-mcp`, a stdio bridge for MCP clients (see [MCP Server](MCP-Server)); it has nothing to do with running jobs.
+
+For containerised jobs, install podman or docker on the same host. The agent itself stays bare: tools are pulled or built as container images on demand (see [How tools get onto agents](#how-tools-get-onto-agents)), so you never install nmap, NetExec and the rest on the agent by hand unless you want them to run on the host.
+
+## Running an agent on a real host
+
+1. In the UI, open **Agents** and click **Enroll agent** (admins only).
+2. Fill in **Agent name** and, optionally, **Tags (optional)**, then **Create token**. The token is shown once, with the command to run.
+3. Run it on the host:
+
+```bash
+castor-agent --server wss://castor.example.internal/ws/agent \
+             --token <token> --name jumpbox-1 --tags internal,linux \
+             --workdir /opt/castor-work
+```
+
+The agent appears on the Agents page as soon as it connects. Use `wss://` whenever the agent crosses a network: the agent logs a warning when it connects over plain `ws://` to anything other than `localhost`, `127.0.0.1`, `::1` or `server`, because the token would travel unencrypted.
+
+To keep it running, start it from your service manager (systemd, a container, whatever you use); the agent reconnects on its own after network failures and server restarts, backing off from 2 up to 30 seconds. It exits (code 2) instead of retrying when the server refuses its credentials.
+
+## Command-line flags
+
+Every flag can also come from an environment variable, which is handy in containers and service files.
+
+| Flag | Environment variable | Default | What it does |
+| --- | --- | --- | --- |
+| `--server` | `CASTOR_SERVER_URL` | `ws://localhost:8000/ws/agent` | The server's agent WebSocket URL. Behind the compose proxy: `wss://<host>/ws/agent` (or `ws://<host>:8080/ws/agent`). |
+| `--token` | `CASTOR_AGENT_TOKEN` | empty | This agent's own token, from **Agents → Enroll agent**. Preferred over the secret. |
+| `--secret` | `CASTOR_AGENT_SECRET` | empty | The shared agent secret, if the server still accepts it. |
+| `--name` | `CASTOR_AGENT_NAME` | the host name | Name shown in the UI. |
+| `--runtime` | `CASTOR_AGENT_RUNTIME` | `auto` | Container runtime: `auto`, `podman`, `docker` or `host`. `auto` uses podman if it's on the `PATH`, else docker. `host` means no container runtime. |
+| `--allow-host` / `--no-allow-host` | `CASTOR_AGENT_ALLOW_HOST` | on (`true`) | Whether jobs without an image may run in the agent's host shell. |
+| `--allow-host-install` | `CASTOR_AGENT_ALLOW_HOST_INSTALL` | off (`false`) | Let tools with a host install command install themselves on this machine when missing. |
+| `--default-image` | `CASTOR_AGENT_DEFAULT_IMAGE` | `docker.io/library/alpine:latest` | Image for a job that needs a container but names none. |
+| `--tags` | `CASTOR_AGENT_TAGS` | empty | Comma-separated tags cards can target. |
+| `--max-concurrency` | `CASTOR_AGENT_MAX_CONCURRENCY` | `1` | How many jobs it runs at once (at least 1). |
+| `--workdir` | `CASTOR_AGENT_WORKDIR` | a temp directory | Parent directory of the per-job directories. |
+| `--network` | `CASTOR_AGENT_NETWORK` | `host` | Container network mode passed as `--network`. |
+| `--run-arg` | (none) | none | Extra argument for `<runtime> run`. Repeat it for several. |
+| `--log-level` | `CASTOR_AGENT_LOG_LEVEL` | `INFO` | Python log level. |
+
+Either `--token` or `--secret` is required; the agent refuses to start without one. If both are given, the token is used.
+
+The boolean environment variables accept `1`, `true` or `yes`.
+
+## Authentication: tokens and the shared secret
+
+An agent proves who it is in its first message (`hello`) with either its own token or the shared secret.
+
+**Per-agent tokens** (recommended):
+
+- A token is `castor_` followed by 32 random bytes. The server stores only its SHA-256 and a short prefix, so it's shown once, when created or rotated.
+- The first agent to connect with an unused token is bound to it and receives the tags you gave the token. From then on the token decides which agent this is: connecting with a different `--name` renames that agent.
+- **Rotate** (on the agent's card, under **Auth**) makes a new token; the old one stops working at once and the connected agent is disconnected until you restart it with the new token.
+- **Revoke** disables the token and disconnects the agent. A revoked agent can't reconnect with this token or with the shared secret. To use the machine again, **Forget agent** and enroll it with a new token.
+- Tokens nobody has used yet are listed under **Tokens not used yet**, where you can revoke them and then delete them.
+
+**The shared secret** (`CASTOR_AGENT_SECRET` on the server, `--secret` on the agent) is for quick setups. It works while the server's `CASTOR_ALLOW_SHARED_AGENT_SECRET` is `true` (the default), and the agent is identified by its name. It is never accepted for an agent that has, or ever had, a token: otherwise anyone with the secret could impersonate that agent or undo a revoke. On the Agents page, an agent connected this way shows **shared secret** under **Auth** (with "no longer accepted" once you turn the secret off).
+
+Once every agent has a token, set `CASTOR_ALLOW_SHARED_AGENT_SECRET=false` on the server. See [Security](Security#agent-authentication).
+
+## How the dispatcher picks an agent
+
+The dispatcher runs whenever a job is queued, an agent connects, or a job finishes, and also every `CASTOR_DISPATCH_INTERVAL` seconds (5 by default). It walks queued jobs oldest first. An agent is a candidate for a job only if all of these hold (`dispatcher.agent_matches`):
+
+1. **It has a free slot**: fewer running jobs than its max concurrency.
+2. **Interactive jobs** go only to agents that support a terminal (any POSIX agent; not Windows).
+3. **Runtime:**
+   - a job whose command names a **tool** needs an agent that has a way to provide that tool (a container runtime for an image or build recipe, or the host shell for a host install; see below);
+   - a job with an **image** needs podman or docker;
+   - a plain **shell command** needs either the host shell (`--allow-host`) or a container runtime (it then runs in `--default-image`).
+4. **Selector:** if the card names an agent, only that agent; if it lists tags, the agent must have every one of them.
+
+Among the candidates it prefers an agent that already has the tool built, then (for plain shell commands) one that runs them on the host rather than in its default image, then the one with the fewest running jobs.
+
+A job no agent matches stays **queued** and is retried on every pass; nothing fails. A job whose tool isn't in the library, or whose variable set can't be resolved, fails right away with the reason on the card. See [Troubleshooting](Troubleshooting#a-job-stays-queued).
+
+### Tags and choosing an agent
+
+Tags come from three places and are merged: the agent's `--tags`, the tags on the token it enrolled with, and edits on the Agents page (**Edit agent → Tags**). Because they're merged, removing a tag from `--tags` doesn't remove it from the agent; remove it on the Agents page.
+
+On a card, the **Agent** field picks one agent or **Any available agent**. A tag selector (`{"tags": ["internal"]}`) is set through the API or MCP as the card's `agent_selector`; see [API and Tokens](API-and-Tokens).
+
+## Container runtimes
+
+For a container job the agent builds this command line (from [`runtime.py`](https://github.com/emilyastranova/castor/blob/main/agent/castor_agent/runtime.py)):
+
+```
+<podman|docker> run --rm --name castor-<job>-<random>
+    [-t -i -e TERM -e COLORTERM]          # interactive jobs only
+    --network <network>                   # unless a run arg or the card's container flags set one
+    -v <job dir>:/work:Z -w /work
+    -e NAME ...                           # variables, by name only
+    <--run-arg values> <card's container flags>
+    --entrypoint /bin/sh <image> -c "<command>"
+```
+
+Things to know:
+
+- **The entrypoint is always `/bin/sh`.** Tool images often set their entrypoint to the tool itself (`instrumentisto/nmap` uses `/usr/bin/nmap`), which would turn `/bin/sh -c <command>` into arguments for the tool. So every image a job uses must contain `/bin/sh`. Distroless or scratch images won't work; use or build an image with a shell.
+- **`:Z`** relabels the job directory for SELinux hosts (Fedora, RHEL) so the container can write to it. It's harmless elsewhere.
+- **Network:** `--network host` by default, so scanners see the agent's network directly. Change it with `--network`, or override per agent with `--run-arg --network=...`, or per card with container flags; if either sets `--network`/`--net`, the agent doesn't add its own.
+- **Variables** are passed as `-e NAME` only. The runtime reads the value from the agent's environment, so values never show in the process list.
+- **Cancel** runs `<runtime> kill <container name>`, then signals the process group.
+
+### Host jobs
+
+A job without an image (and without a tool) runs as `/bin/sh -c <command>` in the job's directory (`cmd /c` on Windows), with `$CASTOR_WORK` set to that directory. This needs `--allow-host`, which is on by default; start the agent with `--no-allow-host` to refuse host commands. An agent without host jobs still takes plain shell commands if it has a container runtime: they run in `--default-image`.
+
+Host jobs run as the user the agent runs as, with that user's access. Run the agent under an account with only the rights its jobs need.
+
+## Job directories
+
+Each job gets `<workdir>/<job id>/`. With no `--workdir` that's `castor-agent/` under the system temp directory. The directory is mounted at `/work` in a container job, and is the working directory of a host job.
+
+- Variable files (keys, credential files) are written under `<job dir>/.castor/` with owner-only permissions and deleted when the job ends. They are never uploaded.
+- The rest of the job directory is **left in place** after the job. The agent doesn't clean old job directories, so prune `--workdir` yourself on long-lived agents.
+
+## Artifacts
+
+After the process exits, and before it reports the job finished, the agent collects:
+
+- the output files the command declares (`source` paths in its definition), and
+- everything under `/work/artifacts/`,
+
+skipping symlinks, anything that resolves outside the job directory, and `.castor/`. It uploads each file to `POST /api/jobs/{id}/artifacts` with a one-off token the server issued for that job, using the same host as `--server` (`wss://host/ws/agent` becomes `https://host/api/jobs/<id>/artifacts`). The files become attachments on the card, and the server's parsers read them. Server limits: `CASTOR_ARTIFACT_MAX_BYTES` per file, `CASTOR_ARTIFACT_MAX_FILES` per job, accepted until `CASTOR_ARTIFACT_UPLOAD_WINDOW_S` after the job finishes ([Configuration](Configuration#storage-and-uploads)). A file that fails to upload is reported in the job's output (`[castor] could not upload ...`) and the rest still go.
+
+## Interactive (tty) jobs
+
+A card with **Interactive terminal** on (or a command with `tty: true`) runs under a pseudo-terminal on the agent, with `TERM=xterm-256color` and `COLORTERM=truecolor`; container jobs add `-t -i`. People can take control from the card and type into it (tmux, vim and sudo prompts work). The agent watches for a quiet line that looks like a prompt (a password, `[y/n]`, "press enter"...) and reports it, so Castor can tell people an unattended run is waiting.
+
+Only POSIX agents support this; the dispatcher won't send an interactive job to a Windows agent. Non-interactive jobs get stdin from `/dev/null`, so a tool that reads stdin gets end-of-file at once instead of hanging. See [Jobs and Output](Jobs-and-Output).
+
+## How tools get onto agents
+
+A command that says `tool: <id>` runs in that tool's environment ([Tools](Tools)). The server works out how this agent should get it, and the agent prepares it before running the job:
+
+| The tool has | Agent needs | What the agent does |
+| --- | --- | --- |
+| `image` | podman or docker | Pulls the image unless it's already present. |
+| `build` recipe | podman or docker | Builds it once as `castor-tools/<id>:<hash of the recipe>`; later jobs reuse the image. One build per tag at a time. |
+| `host` | the host shell | Runs the tool's `check`. If it fails and the agent was started with `--allow-host-install`, runs the tool's `install` command, then checks again; otherwise the job fails with the install hint. |
+
+Container ways are preferred over the host when the agent has a runtime. The preparation output appears at the top of the job's console. Built tool images carry the `castor.tool` label, and the agent reports which ones it has, so the dispatcher prefers agents that have a tool ready. **Prepare on agents** on a tool's page in the Library builds or pulls it ahead of time.
+
+Never add tools to the agent's own image; that's what tool environments are for.
+
+## Concurrency
+
+`--max-concurrency` (default 1) sets how many jobs the agent runs at once. You can also change it, and the tags, under **Edit agent** on the Agents page; that takes effect immediately. When the agent reconnects, the value it sends (`--max-concurrency`) replaces the one stored on the server.
+
+## The Agents page
+
+**Agents** in the navigation lists every agent the server knows, with how many are online. Each card shows:
+
+- the name, `user@hostname`, and a status: `idle`, `busy` (with the number of running jobs) or `offline`;
+- **OS**, **Runtimes** (`podman`/`docker` and `host`), **Slots** (running/max), **Seen** (when it last connected);
+- **Auth**: its token prefix with **Rotate** and **Revoke**, or "shared secret";
+- its tags, and for admins **Edit agent** and **Forget agent** (only while it's disconnected).
+
+Below the cards are **Tokens not used yet** and **Recent jobs** (status, command, agent, when queued, duration).
+
+When an agent disconnects, any job it was running is marked **lost** ("agent disconnected"). A server restart marks in-flight jobs lost too ("server restarted"). Run the card again once the agent is back.
+
+## See also
+
+- [Installation](Installation): the in-stack compose agent
+- [Tools](Tools) and [Commands](Commands): what agents run
+- [Jobs and Output](Jobs-and-Output)
+- [Security](Security#agent-authentication)
+- [Troubleshooting](Troubleshooting)
