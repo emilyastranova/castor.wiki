@@ -19,7 +19,7 @@ You can change a card's kind later with **Convert to command** / **Convert to hu
 | Field | Notes |
 | --- | --- |
 | Title | Required. Picking a library command fills it with the command's name if it's empty. |
-| Description | Markdown. |
+| Description | Markdown, written in the same editor as comments. |
 | Column | Defaults to the column you clicked, else the `todo` column, else the first one. |
 | Priority | None, Low, Medium, High (shown as signal bars). |
 | Tags | Typed as pills, with tags already in use suggested (see [Tags](#priority-assignees-and-tags)). |
@@ -44,7 +44,7 @@ Click a card to open it. The card stays in the address (`?task=<id>`), so **Copy
 
 The header has the title (click to edit, Enter to save), the latest run's status, when it was created and updated, **Run** / **Re-run** / **Cancel** for command cards, the card menu (⋮) and close. On narrow screens a row of chips under the title shows the column (a menu that moves the card), priority and assignee count.
 
-Below that: the command form (command cards), the **Description** (markdown; **Edit** / **Done**), then the tabs.
+Below that: the command form (command cards), the **Description** (markdown; **Edit** opens the comment editor with **Save** and **Cancel**), then the tabs.
 
 | Tab | What's there |
 | --- | --- |
