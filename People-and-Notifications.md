@@ -92,7 +92,7 @@ For chat alerts you set up in the UI and aim at particular cards, runs or events
 
 ## The activity log
 
-Every change is an activity event: a project's events are its Home timeline and each card's History tab. Admins also have **Settings → Activity log** (`/settings/activity`): everything across all projects, filterable by project. Actions an AI assistant made through the MCP server are marked "via MCP".
+Every change is an activity event: a project's events are its Home timeline and each card's History tab. Admins also have **Settings → Activity log** (`/settings/activity`): everything across all projects, filterable by project. Actions an AI assistant made through the MCP server are marked "via MCP", as are comments it wrote.
 
 ## See also
 

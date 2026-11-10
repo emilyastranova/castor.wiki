@@ -171,7 +171,7 @@ If Castor can't be reached or answers with an error, the bridge replies with a J
 
 ## Activity marked "via MCP"
 
-Changes made through MCP are recorded as yours, with `via: "mcp"` in the activity payload. The activity feed and the project dashboard show them as "via MCP". Clients can't fake or hide this: the mark comes from a key the server makes at startup.
+Changes made through MCP are recorded as yours, with `via: "mcp"` in the activity payload. The activity feed, the project dashboard and a card's History tab show them as "via MCP", and so does a comment the assistant wrote, on the card itself. Library changes (commands, playbooks, tools, parsers, variable kinds), card edits and comment edits all show in the feed. Clients can't fake or hide this: the mark comes from a key the server makes at startup.
 
 ## Safety
 

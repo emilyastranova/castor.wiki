@@ -63,10 +63,12 @@ The chips above the timeline filter it:
 | Chip | Shows |
 | --- | --- |
 | Mine | Only what's about you, done by someone else: events on cards assigned to you, opened by you or commented on by you, and comments that mention you |
-| Comments, Jobs, Cards, Moves, Playbooks, Files, Notes, Assets, Agents | That kind of event |
-| Admin | Users, projects, variables (admins only) |
+| Comments, Jobs, Cards, Moves, Playbooks, Files, Notes, Assets, Agents | That kind of event. Comments include edits and deletions; Cards include edits to a card's title, description, command, priority, tags and so on |
+| Board | Columns added, renamed or removed, and changes to the project's settings |
+| Library | Commands, tools, parsers, playbooks and variable kinds added, changed or removed. The library is shared, so these show in every project's timeline; the entry links to the item |
+| Admin | Users, projects, agents, variable sets (admins only) |
 
-The default is "the work": Comments, Jobs, Cards, Playbooks, Files and Assets. **Show everything** turns every kind on; **Just the work** goes back to the default. The filters are remembered per browser and shared by every project.
+The default is "the work": Comments, Jobs, Cards, Playbooks, Library, Files and Assets. **Show everything** turns every kind on; **Just the work** goes back to the default. The filters are remembered per browser and shared by every project.
 
 ## Columns and their roles
 
