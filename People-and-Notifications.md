@@ -34,10 +34,28 @@ Everything on these pages counts only what's in projects **you** can see. Names 
 - **Picture**: **Initials** (the default), **Upload** (PNG, JPEG, WebP or GIF, up to 2 MB), **Image URL** (an `https://` link) or **Gravatar** (the picture for an email at gravatar.com).
 - **Display name**.
 - **Theme colour**: Default, ten presets (Blue, Teal, Green, Amber, Orange, Red, Pink, Purple, Brown, Slate) or any colour. The whole interface is coloured from it, in light and dark. It is saved as you pick, follows your account to other browsers, and only you see it.
-- **Companion**: off unless you switch her on. She sits on the newest comment in a project's timeline (Home), legs dangling over it. Saved as you switch, follows your account, and only you see her.
+- **Companion**: off unless you switch it on. A small figure sits on the newest comment in a project's timeline (Home), legs dangling over it; bring your own picture if you like (see [Your companion](#your-companion)). Saved as you go, follows your account, and only you see it.
 - **Change password**: current password, and the new one twice (at least 8 characters).
 
 Light and dark mode is the sun/moon button in the rail (**Light theme** / **Dark theme** in More on a phone). Your personal API tokens are under **API tokens** in the same menu ([API and Tokens](API-and-Tokens)).
+
+## Your companion
+
+Switch on **Companion** in your account (the account menu → **Account and password**) and a small figure sits on the newest comment in a project's timeline, legs hanging over the front of it. The built-in one is a girl in a hoodie; you can use your own picture instead, and only you see it.
+
+![The companion template: the seat line at 60.5% from the top, the body above it and the legs below](https://raw.githubusercontent.com/emilyastranova/castor/main/web/static/companion/template.png)
+
+### Making your own
+
+1. **Start from the template.** Download it from the account dialog (**Template**, next to the buttons) or from the image above: 600 × 880 pixels, transparent, with a faint built-in companion to show the pose.
+2. **Draw (or place) your figure sitting on the seat line**, the dashed line 60.5% of the way down. That line is the top edge of the comment they sit on: their seat, or the hand they lean on, goes on it. Everything above it (head and body) shows above the comment; everything below it (legs, feet) hangs down over the comment's front.
+3. **Delete the guides** (the labels, the line, the shading and the faint figure) and keep the background **transparent**. Save as **PNG or WebP**, up to 3 MB. GIF and JPEG work too, but a JPEG can't be transparent, so it shows as a box.
+4. In the account dialog, under **Companion**, choose **Use your own picture** and pick the file.
+5. **Check the preview.** It shows a comment exactly like the timeline's, with your companion sitting on it at the same size and place. If they float above the comment or sink into it, drag **Seat line** until their seat sits on the comment's top edge; the percentage is how far down the picture that edge is. It's saved as you let go.
+
+Pictures of any size work: they're shown 150 pixels tall (116 on a phone) at their own proportions, and the seat line is a proportion of the height, so a picture drawn on the template sits right without touching the slider. If you started from a picture of your own, set the seat line once in the preview.
+
+**Change picture** replaces it; **Back to the built-in one** removes your picture and restores her seat line. The companion is decorative only: screen readers skip it and clicks go straight through it.
 
 ## Groups
 
