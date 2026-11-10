@@ -129,7 +129,7 @@ What happens next is on [Jobs and Output](Jobs-and-Output).
 
 The Comments tab has a box at the top and the thread below it, newest first.
 
-- **Markdown** is rendered (code, lists, links, images).
+- **Markdown** is rendered (code, lists, links, images). Select text and type ` to make it code: one line becomes `inline code`, several lines a fenced code block, and typing ` again over inline code turns it back into plain text. This works in comments, card descriptions and pinned notes, and Ctrl+Z undoes it.
 - **Ctrl+Enter** (Cmd+Enter) posts; the **Comment** button does too.
 - **@mentions**: type `@` to get suggestions from the people who can see the project. Arrow keys move, Enter or Tab inserts `@username`, Esc closes the list. The server reads `@username` outside code, stores who was mentioned and notifies them (editing a comment notifies only people it adds). Mentions show as chips, yours highlighted; a comment that mentions you is marked **Mentions you**.
 - **Pasted images**: paste an image into the box and Castor asks for a name, uploads it as a screenshot attachment of the card and inserts it into the comment as markdown.
