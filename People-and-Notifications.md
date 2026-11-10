@@ -34,6 +34,7 @@ Everything on these pages counts only what's in projects **you** can see. Names 
 - **Picture**: **Initials** (the default), **Upload** (PNG, JPEG, WebP or GIF, up to 2 MB), **Image URL** (an `https://` link) or **Gravatar** (the picture for an email at gravatar.com).
 - **Display name**.
 - **Theme colour**: Default, ten presets (Blue, Teal, Green, Amber, Orange, Red, Pink, Purple, Brown, Slate) or any colour. The whole interface is coloured from it, in light and dark. It is saved as you pick, follows your account to other browsers, and only you see it.
+- **Companion**: off unless you switch her on. She sits on the newest comment in a project's timeline (Home), legs dangling over it. Saved as you switch, follows your account, and only you see her.
 - **Change password**: current password, and the new one twice (at least 8 characters).
 
 Light and dark mode is the sun/moon button in the rail (**Light theme** / **Dark theme** in More on a phone). Your personal API tokens are under **API tokens** in the same menu ([API and Tokens](API-and-Tokens)).
