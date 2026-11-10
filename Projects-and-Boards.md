@@ -72,6 +72,12 @@ The chips above the timeline filter it:
 
 The default is "the work": Comments, Jobs, Cards, Playbooks, Library, Files and Assets. **Show everything** turns every kind on; **Just the work** goes back to the default. The filters are remembered per browser and shared by every project.
 
+### Exporting the timeline
+
+**Export** (at the end of the filter chips) saves the project's timeline as a **PDF** (A4 pages with page numbers, to share, print or attach) or a single **HTML** file that opens in any browser. You pick what goes in like the timeline's filters (it opens with the ones you're using): kinds, **Only what's about me**, or only the posts with a hashtag; and **When**: all time, today, the last 7 or 30 days, this month, or any dates (inclusive, in your time zone); and **Order**: newest or oldest first. It reads like Home: entries by day with who, what and when, comments and posts in full, jobs with their outcome, duration, agent and the start of the command.
+
+Pictures stored in Castor (this project's screenshots and attachments, uploaded profile pictures) are embedded, so the file stands on its own; any other image or link stays a link, so opening an export never contacts another server. An export holds at most the newest 5,000 entries, and only what you can see. Each export is recorded in Settings → Activity log (not on the project's timeline).
+
 ## Columns and their roles
 
 A column can have a **role**, which is how Castor knows what a column means. New projects get:
