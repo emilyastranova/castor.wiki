@@ -55,7 +55,7 @@ Switch on **Companion** in your account (the account menu → **Account and pass
 
 Pictures of any size work: they're shown 150 pixels tall (116 on a phone) at their own proportions, and the seat line is a proportion of the height, so a picture drawn on the template sits right without touching the slider. If you started from a picture of your own, set the seat line once in the preview.
 
-**Change picture** replaces it; **Back to the built-in one** removes your picture and restores her seat line. The companion is decorative only: screen readers skip it and clicks go straight through it.
+**Change picture** replaces it; **Back to the built-in one** removes your picture and restores her seat line. The comment's words wrap around the corner under the companion's legs (on a phone, the line above the comment does too), so the companion never hides any text; the space kept clear follows your picture's width and seat line. The companion is decorative only: screen readers skip it and clicks go straight through it.
 
 ## Groups
 
