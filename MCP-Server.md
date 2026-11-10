@@ -65,10 +65,10 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 
 | Area | Tools |
 | --- | --- |
-| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, `group_assignees`, timeout…), `delete_card`, `duplicate_card`, `card_history`, `list_attachments`, `delete_attachment`, `edit_comment`, `delete_comment` |
+| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, `group_assignees`, timeout…), `delete_card`, `duplicate_card`, `card_history`, `list_attachments`, `delete_attachment`, `edit_comment`, `move_comment`, `delete_comment` |
 | Jobs and results | `list_recent_jobs`, `list_job_files`, `reparse_job`, `draft_parser`, `dismiss_parser_draft`, `explain_failure` |
 | Projects and boards | `get_project`, `create_project`, `update_project`, `delete_project`, `project_activity`, `list_activity`, `list_project_members`, `set_project_members`, `add_column`, `update_column`, `delete_column`, `list_clients`, `create_client`, `update_client`, `delete_client`, `dashboard_summary`, `dashboard_feed` |
-| Timeline posts | `list_posts` (optionally one `tag`), `list_post_tags`, `post_to_timeline`, `edit_post`, `delete_post` |
+| Timeline posts | `list_posts` (optionally one `tag`), `list_post_tags`, `post_to_timeline`, `edit_post`, `move_post`, `delete_post` |
 | Notes | `list_notes`, `create_note`, `update_note`, `delete_note`, `note_history`, `restore_note`, `reorder_notes` |
 | Assets | `list_asset_types`, `get_asset`, `add_asset`, `update_asset`, `delete_asset`, `import_assets`, `collect_assets`, `get_scope`, `set_scope`, `list_asset_triggers`, `create_asset_trigger`, `update_asset_trigger`, `delete_asset_trigger`, `list_trigger_fires`, `approve_trigger_fire`, `skip_trigger_fire` |
 | Library | `create_command`, `update_command`, `delete_command`, `render_command`, `command_usage`, `list_tools`, `get_tool`, `create_tool`, `update_tool`, `delete_tool`, `check_tool`, `prepare_tool`, `get_playbook`, `create_playbook`, `update_playbook`, `delete_playbook`, `check_playbook`, `playbook_to_yaml`, `get_parser`, `update_parser`, `delete_parser`, `test_parser`, `parser_reference` |
