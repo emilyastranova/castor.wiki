@@ -127,13 +127,16 @@ What happens next is on [Jobs and Output](Jobs-and-Output).
 
 ## Comments
 
-The Comments tab has a box at the top and the thread below it, newest first.
+The Comments tab has an editor at the top and the thread below it, newest first.
+
+- **The editor** has **Write** and **Preview** (Ctrl+Shift+P switches; Preview shows mentions, hashtags, code and images as they'll look), and a toolbar: bold, italic, strikethrough, inline code, code block, link, quote, bulleted, numbered and checklist, mention, and add images. On a phone the toolbar keeps the most used ones. Shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+E code, Ctrl+Shift+8 / 7 lists, Ctrl+Shift+. quote (Cmd on a Mac). In a list, Enter starts the next item (the next number, an unticked box), and Enter on an empty item ends the list. **Markdown, @mentions and images** under the box lists all of this. The box grows as you write.
+- **Drafts**: an unsent comment is kept in this browser per card, so closing the card or reloading doesn't lose it; it comes back with **Draft restored** and a **Discard** link.
+- **Images**: paste them, drop them on the editor, or pick them with the image button; each is named, uploaded as a screenshot attachment and inserted where the caret is.
 
 - **Markdown** is rendered (code, lists, links, images). Select text and type ` to make it code: one line becomes `inline code`, several lines a fenced code block, and typing ` again over inline code turns it back into plain text. This works in comments, card descriptions and pinned notes, and Ctrl+Z undoes it. Wherever markdown is shown, a code block has a copy button in its corner (on hover, always on touch screens), and clicking inline code copies it.
 - **Ctrl+Enter** (Cmd+Enter) posts; the **Comment** button does too.
 - **@mentions**: type `@` to get suggestions from the people who can see the project. Arrow keys move, Enter or Tab inserts `@username`, Esc closes the list. The server reads `@username` outside code, stores who was mentioned and notifies them (editing a comment notifies only people it adds). Mentions show as chips, yours highlighted; a comment that mentions you is marked **Mentions you**.
-- **Pasted images**: paste an image into the box and Castor asks for a name, uploads it as a screenshot attachment of the card and inserts it into the comment as markdown.
-- You can **edit** and **delete** your own comments (admins can do it to anyone's). In the edit box, Ctrl+Enter saves and Esc cancels the edit without closing the card. Edited comments show "· edited". Deleting a comment keeps the images it embedded in Attachments.
+- You can **edit** and **delete** your own comments (admins can do it to anyone's). Editing uses the same editor; Ctrl+Enter saves and Esc cancels the edit without closing the card. Edited comments show "· edited". Deleting a comment keeps the images it embedded in Attachments.
 
 A notification about a comment opens the card on it (`?comment=<id>`) and flashes it.
 
