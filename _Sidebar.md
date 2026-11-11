@@ -16,6 +16,7 @@
 - [Assets](Assets)
 - [Search and Shortcuts](Search-and-Shortcuts)
 - [On a Phone](Using-Castor-on-a-Phone)
+- [Themes](Themes)
 
 **Library**
 - [Commands](Commands)
@@ -33,5 +34,6 @@
 
 **Reference**
 - [Playbook spec](https://github.com/emilyastranova/castor/blob/main/docs/PLAYBOOK_SPEC.md)
+- [Theme spec](Themes)
 - [Architecture](https://github.com/emilyastranova/castor/blob/main/docs/ARCHITECTURE.md)
 - [Roadmap](https://github.com/emilyastranova/castor/blob/main/docs/ROADMAP.md)

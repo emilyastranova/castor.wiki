@@ -83,6 +83,7 @@ Per-channel alerts (Slack, email, generic webhooks with rules) are configured in
 | --- | --- | --- |
 | `CASTOR_COMMANDS_DIR` | `commands/` in the repository | Built-in command definitions (`*.yaml`), synced into the library at startup. |
 | `CASTOR_TOOLS_DIR` | `tools/` in the repository | Built-in tool definitions, synced at startup. |
+| `CASTOR_THEMES_DIR` | `themes/` in the repository | Built-in themes for the web UI, synced at startup ([Themes](Themes)). |
 | `CASTOR_PLAYBOOKS_DIR` | `playbooks/` in the repository | Built-in playbooks, synced at startup. |
 
 Compose mounts the repository's folders read-only at `/commands`, `/tools` and `/playbooks`. A built-in whose file is removed is retired at the next start; cards that used it keep their command line. See [Commands](Commands), [Tools](Tools) and [Playbooks](Playbooks).
