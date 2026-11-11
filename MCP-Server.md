@@ -76,7 +76,7 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 | Playbook runs | `list_runs`, `cancel_run`, `ai_suggest_step`, `ai_apply_step` |
 | Variables | `list_variable_kinds`, `create_variable_kind`, `update_variable_kind`, `delete_variable_kind`, `list_variable_sets`, `get_variable_set`, `create_variable_set`, `update_variable_set`, `delete_variable_set`, `upload_variable_file`, `delete_variable_file` |
 | Tags | `card_tags`, `agent_tags`, `library_tags` (in use, most used first), `rename_card_tags`, `rename_agent_tags` (rename, or merge several into one) |
-| AI, people, notifications | `ai_status`, `ai_generate`, `ai_regex`, `list_everyone`, `get_person`, `list_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_settings` |
+| AI, people, notifications | `get_job_summary`, `summarize_job`, `get_run_summary`, `summarize_run`, `ai_status`, `ai_generate`, `ai_regex`, `list_everyone`, `get_person`, `list_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_settings` |
 
 Left out on purpose:
 - **Revealing a secret** (variable sets, credential assets).
