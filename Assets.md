@@ -1,4 +1,4 @@
-Assets are a project's inventory of what it has found: hosts, services, URLs, domains, users, credentials and shares, kept as records Castor understands rather than as files. Scans add to them automatically, several tools reporting on the same thing add to one record, and triggers can run a command or playbook when something new turns up.
+Assets are a project's inventory of what it has found: hosts, services, URLs, domains, users, credentials, shares and vulnerabilities, kept as records Castor understands rather than as files. Scans add to them automatically, several tools reporting on the same thing add to one record, and triggers can run a command or playbook when something new turns up. Anything people or tools merely *mention* (in a comment, a post, a card, a note, output no parser reads, or a picture the AI reads) is suggested, waiting for someone to confirm it.
 
 "Assets" are not "artifacts": artifacts are the files a job uploads ([Jobs and Output](Jobs-and-Output#artifacts)).
 
@@ -11,16 +11,17 @@ Each asset has a type and an **identity key**: anything reported with the same k
 | Type | Fields | Identity (key) |
 | --- | --- | --- |
 | Host | `ip` (Address), `hostname`, `os`, `domain`, `status`, `smb_signing` (SMB signing required, yes/no), `smbv1` (yes/no), `mac` | The address, or the hostname if there's no address (`10.0.0.5`) |
-| Service | `host`, `port`, `proto` (default `tcp`), `name` (Service), `product`, `version`, `state` | `host:port/proto` (`10.0.0.5:445/tcp`) |
-| URL | `url`, `status`, `title`, `length`, `content_type` | The URL |
+| Service | `host`, `port`, `proto` (default `tcp`), `name` (Service), `product`, `version`, `state`, `tls`, `cert_subject`, `cert_expires` | `host:port/proto` (`10.0.0.5:445/tcp`) |
+| URL | `url`, `status`, `title`, `length`, `content_type`, `webserver`, `tech` (technologies) | The URL |
 | Domain | `name`, `ips` (Addresses) | The name, lower case |
 | User | `username`, `domain`, `enabled`, `groups` | `domain\username`, lower case |
 | Credential | `username`, `domain`, `kind` (default `password`), `fingerprint` | User, kind and a fingerprint of the secret |
 | Share | `host`, `name` (Share), `access`, `remark` | `\\host\name`, lower case |
+| Vulnerability | `id` (a CVE, a nuclei template, a check), `target`, `title`, `severity` (info, low, medium, high, critical), `cves`, `tool` (Found by), `detail` | `id@target`, lower case (`cve-2021-41773@shop.acme.test`), or just the id when there's no target |
 
 `ip` is accepted as a type name and stored as a host. Hostnames and domain names are lower-cased and lose a trailing dot; addresses are normalised.
 
-Assets are linked to each other: a service or URL is **on** a host, and a domain **resolves to** a host (a third kind, a credential **valid on** a host, exists in the model but nothing creates it yet). The asset dialog shows links both ways ("on" / "has").
+Assets are linked to each other: a service, share or URL is **on** a host, a domain **resolves to** a host, and a credential is **valid on** a host (from a NetExec login that worked). The asset dialog shows links both ways ("on" / "has").
 
 ## Where assets come from
 
@@ -33,13 +34,47 @@ After a job's outputs are parsed, results of these parsers are recorded in the c
 | `nmap.hosts` | Each host that's up (address, first hostname), and a domain for each hostname, linked to it |
 | `nmap.services` | Each open port as a service, linked to its host (created if needed) |
 | `netexec.smb` | The host with its name, domain, OS, SMB signing and SMBv1, and an SMB service (port 445 unless given) |
-| `ffuf.results`, `httpx.results` | Each URL, linked to a host already known by that URL's hostname |
+| `ffuf.results`, `httpx.results` | Each URL (with httpx's web server and technologies), linked to a host already known by that URL's hostname |
 
-A parser from the library (one you or the AI wrote) feeds assets too when its output type is `list<host>`, `list<service>`, `list<smb_host>` or `list<url>`: its results are mapped like the built-in of that type. Generic parsers such as `lines`, `regex` and `text` don't create assets. See [Parsers](Parsers).
+A parser from the library (one you or the AI wrote) feeds assets too when its output type is `list<host>`, `list<service>`, `list<smb_host>` or `list<url>`: its results are mapped like the built-in of that type. See [Parsers](Parsers).
+
+### Lines a command says what they are
+
+Generic parsers (`lines`, `regex`) produce plain text; a command's output says what each line is with `asset:` ([Commands](Commands#outputs)), and the lines become assets:
+
+| `asset:` | A line like | Records |
+| --- | --- | --- |
+| `host` | `10.0.0.5` or `dc01.corp.local` | A host |
+| `domain` | `api.acme.example` | A domain |
+| `url` | `https://acme.example/login` | A URL |
+| `service` | `10.0.0.5:3389` | A service, on its host |
+| `share` | `10.0.0.5 SYSVOL READ` | A share with its access, on its host |
+| `login` | NetExec's `SMB 10.0.0.5 445 DC01 [+] corp\alice:… (Pwn3d!)` | A credential (admin when Pwn3d), **valid on** that host; its secret is kept only if the line shows it unmasked |
+| `vulnerability` | nuclei's `[template] [http] [critical] https://… `, a line with a CVE, or a check name | A vulnerability with its severity and target (the card's `target`/`host`/`url`/`image` argument when the line doesn't say) |
+
+The built-in commands use them: subfinder and dnsx (domains, hosts), NetExec shares and logins, nuclei, trivy, testssl, ssh-audit and the HTTP security headers check (vulnerabilities).
 
 Each batch writes one entry to the timeline ("Found 3 hosts and 5 services", feed kind Assets).
 
-**Collect from past results** (shown while the inventory is empty) records assets from every result the project's jobs already produced, oldest first. Triggers don't fire for these.
+**Collect from past results** (shown while the inventory is empty; **Look through past notes and results** under Suggested) records assets from every result the project's jobs already produced, oldest first, and suggests what the project's comments, posts, cards and notes already mention. Triggers don't fire for these.
+
+### Mentioned anywhere: suggestions
+
+Whatever is mentioned but not reported by a tool becomes a **suggested** asset:
+
+- **Comments, timeline posts, card descriptions and pinned notes**, when they're saved or edited.
+- **Job output no parser read** (a command without outputs, or whose outputs aren't assets): its stdout, without the command line itself.
+- **Pictures**, when the project turns on **Read pictures for assets with AI**: screenshots and images added to cards, comments, posts and notes, and image artifacts, go to the **Assets** model chain (Settings → [AI](AI)), which lists what it can read in them. Off by default, since the picture leaves Castor for the AI provider; it needs a model that reads images.
+
+From text, Castor picks out IPv4 addresses (not loopback, broadcast or masks, nor ranges like `10.0.0.0/24`), domain names with a real top-level domain (not file names like `scan.xml`, nor tools' own sites like `nmap.org`), URLs, `host:port`, `\\host\share`, `DOMAIN\user` and CVE ids. It runs on the server; nothing is sent anywhere. Turn it off per project with **Suggest assets that are mentioned** (the project's **Edit project** dialog; on by default).
+
+Suggested assets stay apart: they're not in the inventory, search, asset arguments or triggers. The **Suggested** tab lists them with where they were mentioned and the words around it (a link to the comment, post, card, note, run or picture). **Confirm** puts one in the inventory (to triggers it's new); **Dismiss** hides it, and later mentions don't bring it back. **Confirm all shown** and **Dismiss all shown** act on the filtered list; **Show dismissed** lists the dismissed ones to restore. A tool's results or a person adding the same thing confirms a suggestion by itself, and confirms a dismissed one too. The timeline says "Spotted 2 hosts to confirm in a comment".
+
+**Sort with AI** (when an AI model is set up) helps with a long list. Give it optional **guidance** in your own words ("only 10.40.0.0/16 and acme.local are ours; vendor, CDN and tool sites are noise"; kept for the project in your browser) and press **Sort**: the AI reads the suggestions shown (up to 200; filter to sort the rest), where each was mentioned and the project's scope, and marks each **Likely real**, **Likely noise** or **Not sure**, with a short reason. Likely real ones move to the top. It only advises: **Confirm N likely real** and **Dismiss N likely noise** act on its picks after you check them, or decide one by one. The words around each mention are sent with secret-looking values (after `password:`, `token=`…) replaced. It uses the **Assets** chain (Settings → [AI](AI)), or Default.
+
+### Confidence
+
+Every observation carries how sure its source is, and the asset keeps the best: a person (added, set, imported or confirmed by hand) 100, an import 90, a tool's parsed results 85, a mention in writing 50, a picture the AI read 45, a run's raw output 40. The asset dialog shows it in words ("Confirmed by a person", "From a tool's results", "Mentioned"), and each history entry its source, with the words around a mention.
 
 ### By hand
 
@@ -51,11 +86,15 @@ Viewers can look but not add, import, edit or remove.
 
 ## Merging
 
-Every report is an **observation**: which source said what (a parser on a job and card, an import, a person), and when. The asset's fields are the merge of all of them, the newest value winning. When a tool reports a different value than the current one, the asset dialog keeps it as "also seen: … from …", so conflicts are visible rather than lost. Its label is the richest one seen (`10.0.0.5 · dc01.corp.local` beats `10.0.0.5`).
+Every report is an **observation**: which source said what (a parser on a job and card, an import, a person, a mention), and when. The asset's fields are the merge of all of them, the newest value winning. When a tool reports a different value than the current one, the asset dialog keeps it as "also seen: … from …", so conflicts are visible rather than lost. Its label is the richest one seen (`10.0.0.5 · dc01.corp.local` beats `10.0.0.5`). It keeps when it was **first seen** and **last seen**.
+
+**The same machine by name and by address** is one host. A host recorded by its name (`web01.corp.local`) and later reported with its address and that name is folded into the host at that address, and the services and shares recorded on the name move onto the address. A report by name alone goes to the host already known by that name.
+
+**By hand**: in an asset's dialog, **Same as…** merges it into another asset of the same type that you pick: its observations, links, trigger history and values move over and it's removed.
 
 ## The Assets page
 
-**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has two tabs, **Inventory** and **Triggers**.
+**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has three tabs, **Inventory**, **Suggested** (with the number waiting) and **Triggers**.
 
 The Inventory tab shows:
 

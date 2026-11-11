@@ -33,6 +33,7 @@ Below the providers, **Models** has one chain per purpose:
 | **Default** | Generating commands, tools, playbooks and variable kinds, regex suggestions, explaining failures, drafting parsers. |
 | **Playbook resolver** | Deciding paused steps (`on_failure: ai`, and **Ask AI**). Empty: uses Default. |
 | **Run summaries** | Summaries of finished runs (below). Empty: uses Default. |
+| **Assets** | Finding assets in screenshots, for projects that turn it on, and **Sort with AI** on suggested assets ([Assets](Assets#mentioned-anywhere-suggestions)). Reading pictures needs a model that reads images. Empty: uses Default. |
 
 Each chain is a list of provider + model pairs: **First**, then **Fallback 1**, **Fallback 2**... When a model fails, times out, or gives an answer Castor can't use (bad JSON, an action that doesn't exist, a draft that won't validate), the next one gets the question. Mixing providers gives you a fallback that doesn't share an outage. Press **Save** after changing a chain. Chains are stored as the instance setting `ai_chains`.
 
@@ -74,8 +75,9 @@ On a failed run in a card's **Output** tab, **Explain this failure** sends the c
 
 When a command or a playbook run finishes, the AI can write a few lines on its card: **Found** (what the results show, by name), **Problems** (what failed or looks wrong, and why) and **Next** (one to three things to look at or run).
 
-- **Written by themselves** in projects that turn on **AI summaries of runs** (the project's **Edit project** dialog). A command card gets one when its job ends (after its results are read); a playbook run gets one for the whole run when it ends, not one per step. Cancelled runs get none.
-- **On request** on any finished run: **Summarise with AI** in a card's **Output** tab, or on a run card's **Run** tab, and the refresh button to write one again. This works whether or not the project has them turned on.
+- **Written by themselves** in projects that turn on **AI summaries of runs** (the project's **Edit project** dialog). A command card gets one when its job ends (after its results are read); a playbook run gets one for the whole run when it ends, not one per step; a manual card gets one each time it reaches the **Done** column. Cancelled runs get none.
+- **On request**: **Summarise with AI** in a card's **Output** tab, on a run card's **Run** tab, or under a manual card's description, and the refresh button to write one again. This works whether or not the project has them turned on.
+- **Manual cards** are summarised from what people wrote on them: the title, description, newest comments (up to 40), tags, assignees and file names. Unlike job output, descriptions and comments aren't masked when they're stored, so before sending Castor replaces the value after words like `password:`, `token=` or `api key:` with `[secret]`; a secret written any other way would go to the model as written.
 - **What it reads:** the card, its command, how it ended, its parsed results (trimmed, with any field that looks like a password, hash, key, token or credential replaced by `[secret]`) and the end of the output (about 4,000 characters, masked as always). For a run: each step's status, command, results and decision, and the end of the output of up to three failed steps.
 - **Where it shows:** on the card (with the model that wrote it) and in the project's timeline on Home, under **Jobs**. Writing one again replaces both.
 - If every model in the chain fails or declines, the card says why instead. Security tools' output can lead a model to decline; a chain with a fallback from another provider helps.

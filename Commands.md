@@ -201,6 +201,7 @@ outputs:
 | `type` | Optional. If given, it must equal the parser's type. |
 | `source` | A file path or glob in the job's work directory, written `"{{ work }}/scan.xml"`, `"{{ work }}/*.xml"` or `"{{ work }}/artifacts/**"` (quoted, because YAML reads a value starting with `{` as a map). `/work/…` means the same. Without it, the parser reads the job's stdout. |
 | `options` | That parser's options. Needs a `parser`. |
+| `asset` | For a `list<string>` output: what each value is, so it becomes one of the project's [assets](Assets#lines-a-command-says-what-they-are): `host`, `domain`, `url`, `service`, `share`, `login` or `vulnerability`. |
 
 An output needs a parser, a source, or both. An output with only a `source` is collected as a file and not parsed. When a glob matches several files, a list parser reads each and concatenates the results; a single-value parser reads the first. Files over 64 MB are not parsed. A parse failure shows on the card and does not fail the job. When the parser can't read output that is there, Castor can draft one for it; see [Parsers](Parsers#when-a-parser-cant-read-the-output).
 

@@ -70,13 +70,13 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 | Projects and boards | `get_project`, `create_project`, `update_project`, `delete_project`, `project_activity`, `list_activity`, `list_project_members`, `set_project_members`, `add_column`, `update_column`, `delete_column`, `list_clients`, `create_client`, `update_client`, `delete_client`, `dashboard_summary`, `dashboard_feed` |
 | Timeline posts | `list_posts` (optionally one `tag`), `list_post_tags`, `post_to_timeline`, `edit_post`, `move_post`, `delete_post` |
 | Notes | `list_notes`, `create_note`, `update_note`, `delete_note`, `note_history`, `restore_note`, `reorder_notes` |
-| Assets | `list_asset_types`, `get_asset`, `add_asset`, `update_asset`, `delete_asset`, `import_assets`, `collect_assets`, `get_scope`, `set_scope`, `list_asset_triggers`, `create_asset_trigger`, `update_asset_trigger`, `delete_asset_trigger`, `list_trigger_fires`, `approve_trigger_fire`, `skip_trigger_fire` |
+| Assets | `list_asset_types`, `get_asset`, `add_asset`, `update_asset`, `delete_asset`, `import_assets`, `collect_assets`, `confirm_asset`, `dismiss_asset`, `decide_suggested_assets`, `sort_suggested_assets`, `merge_asset`, `get_scope`, `set_scope`, `list_asset_triggers`, `create_asset_trigger`, `update_asset_trigger`, `delete_asset_trigger`, `list_trigger_fires`, `approve_trigger_fire`, `skip_trigger_fire` |
 | Library | `create_command`, `update_command`, `delete_command`, `render_command`, `command_usage`, `list_tools`, `get_tool`, `create_tool`, `update_tool`, `delete_tool`, `check_tool`, `prepare_tool`, `get_playbook`, `create_playbook`, `update_playbook`, `delete_playbook`, `check_playbook`, `playbook_to_yaml`, `get_parser`, `update_parser`, `delete_parser`, `test_parser`, `parser_reference` |
 | Themes | `list_themes`, `check_theme`, `create_theme`, `update_theme`, `delete_theme` (changing one needs an admin) |
 | Playbook runs | `list_runs`, `cancel_run`, `ai_suggest_step`, `ai_apply_step` |
 | Variables | `list_variable_kinds`, `create_variable_kind`, `update_variable_kind`, `delete_variable_kind`, `list_variable_sets`, `get_variable_set`, `create_variable_set`, `update_variable_set`, `delete_variable_set`, `upload_variable_file`, `delete_variable_file` |
 | Tags | `card_tags`, `agent_tags`, `library_tags` (in use, most used first), `rename_card_tags`, `rename_agent_tags` (rename, or merge several into one) |
-| AI, people, notifications | `get_job_summary`, `summarize_job`, `get_run_summary`, `summarize_run`, `ai_status`, `ai_generate`, `ai_regex`, `list_everyone`, `get_person`, `list_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_settings` |
+| AI, people, notifications | `get_job_summary`, `summarize_job`, `get_card_summary`, `summarize_card`, `get_run_summary`, `summarize_run`, `ai_status`, `ai_generate`, `ai_regex`, `list_everyone`, `get_person`, `list_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_settings` |
 
 Left out on purpose:
 - **Revealing a secret** (variable sets, credential assets).
