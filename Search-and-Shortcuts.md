@@ -10,7 +10,7 @@ Results open in the right place: a comment opens its card on that comment, a con
 
 ### What it finds
 
-Search runs over the live tables ([search.py](https://github.com/emilyastranova/castor/blob/main/server/castor_server/search.py)), so nothing is ever out of date. Every word you type must appear in some field of a result, case-insensitively. Groups, in the order shown (`type:` name in brackets):
+Search runs over the live tables ([search.py](https://github.com/emilyastranova/castor/blob/main/server/castor_server/search.py)), so nothing is ever out of date. Every word you type must appear in some field of a result, case-insensitively. The kinds of result (`type:` name in brackets):
 
 | Group | Searches |
 | --- | --- |
@@ -21,7 +21,7 @@ Search runs over the live tables ([search.py](https://github.com/emilyastranova/
 | Files and screenshots (`file`) | Attachment names |
 | Playbook runs (`run`) | Runs and their inputs |
 | Pinned notes (`note`) | Notes on project dashboards |
-| Assets (`asset`) | The project's assets |
+| Assets (`asset`) | The project's confirmed assets: their label, key, fields and description |
 | Projects (`project`) | Codename, name, description, client |
 | Playbooks, Commands, Tools, Parsers (`playbook`, `command`, `tool`, `parser`) | The libraries |
 | Variables (`variable`) | Variable sets (name, description, non-secret values, kind) |
@@ -29,6 +29,18 @@ Search runs over the live tables ([search.py](https://github.com/emilyastranova/
 | Agents (`agent`) | Name, hostname, OS, tags |
 
 Results come only from projects you can see, and secret values (variable secrets, credential secrets, passwords, tokens) are never searched.
+
+### How results are ranked
+
+Each result is scored by how closely its *name* matches what you typed, plus a little for the kind of thing, so the thing you named comes before the text that merely mentions it:
+
+1. The whole query is its exact name or key: a domain or an address you typed exactly, a project's codename, a username, a command's or playbook's id.
+2. Its name starts with the query (`portal.acme` finds `portal.acme.com`).
+3. The query is one word of its name (`dc01` in `10.0.0.5 · dc01.corp.local`).
+4. Its name holds every word, then some of them.
+5. Only its text mentions it (a comment, a log line, a description).
+
+Ties go to things over mentions of them (assets and projects, then cards and people, then library items, then notes, runs and posts, then comments, results and files, then console output), then to the most recent. The closest results of any kind (up to three, exact or starting with the query) lead in a **Best match** group, above the matching pages; the other groups follow in the order of their best result, each ranked the same way. Exact names are always fetched first, so a long list of mentions can't push the exact match out.
 
 ### Filters
 
