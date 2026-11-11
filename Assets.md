@@ -80,7 +80,7 @@ Every observation carries how sure its source is, and the asset keeps the best: 
 
 - **Add** opens "Add an asset": pick a type and fill in its fields (identity fields are marked `*`). A credential also takes a **Secret (password, hash or key)**.
 - **Import** takes one value per line (or comma separated) as Hosts (addresses), Hosts (addresses or hostnames), Domains, URLs or Users. Values that can't be identified are skipped and listed.
-- In an asset's dialog you can **Set** a field by hand (the identity fields can't change) or **Remove** the asset.
+- In an asset's dialog you can write a **Description** (markdown, with @mentions and pasted pictures: what it is, who owns it, why it matters), **Set** a field by hand (the identity fields can't change) or **Remove** the asset. Rows with a description show a notes mark; search finds words in descriptions, and addresses or names mentioned in one are suggested like any other mention.
 
 Viewers can look but not add, import, edit or remove.
 
@@ -130,17 +130,24 @@ status=200                   URLs that answered 200
 
 ## Scope
 
-A project's scope is the list of what you're allowed to touch: addresses, CIDR ranges and domains (a domain covers its subdomains, so `corp.local` includes `dc01.corp.local`), plus exclusions, which win. Set it with **Edit scope** ("In scope" and "Excluded", one per line):
+A project's scope is what you're allowed to touch: addresses, CIDR ranges and domains (a domain covers its subdomains, so `corp.local` includes `dc01.corp.local`), in **named groups** such as Internal, External, Sensitive or OT, plus **exclusions**, which win over every group. Set it with **Edit scope**: each group has a name and its entries, one per line; **Add a group**, or one of the quick names (+ External, + OT…), adds another; **Excluded (from every group)** takes the exclusions.
 
 ```text
-In scope:   10.20.0.0/16
+Internal:   10.20.0.0/16
             corp.local
+External:   203.0.113.0/24
+            acme.example
+Sensitive:  10.20.5.0/24
 Excluded:   10.20.99.0/24
 ```
 
-It is stored in the project's settings (`settings.scope`). An asset is in scope when one of its addresses or names (a host's address or hostname, a service's or share's host, a domain's name, a URL's hostname) matches an included entry and none matches an exclusion. With no scope set, nothing is in scope.
+An asset is in scope when one of its addresses or names (a host's address or hostname, a service's or share's host, a domain's name, a URL's hostname) matches an entry in any group and none matches an exclusion. It can be in several groups (a host in `10.20.5.0/24` above is Internal and Sensitive). With no scope set, nothing is in scope. A scope from before groups shows as one group called "Scope".
 
-The scope only decides whether triggers run by themselves; it doesn't stop you running anything.
+On the Assets page the scope bar shows each group with its entries: click a group to show only what's in it, or **Outside scope** for what's in none (click again for everything). Each row in the inventory shows its groups, and the asset dialog says **In scope: Internal, Sensitive**.
+
+**Adding to the scope from an asset**: when an asset's dialog says **Outside scope · Add to scope**, click it to pick what to add (just this address, its /24 network, the name and its subdomains, or its parent domain) and the group (an existing one or a new one), then **Add to scope**. If an exclusion still covers it, Castor says so.
+
+It is stored in the project's settings (`settings.scope`: `groups` and `exclude`). The scope only decides whether triggers run by themselves; it doesn't stop you running anything.
 
 ## Triggers
 
