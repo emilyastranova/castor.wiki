@@ -70,7 +70,7 @@ The chips above the timeline filter it:
 | Library | Commands, tools, parsers, playbooks and variable kinds added, changed or removed. The library is shared, so these show in every project's timeline; the entry links to the item |
 | Admin | Users, projects, agents, variable sets (admins only) |
 
-The default is "the work": Comments, Jobs, Cards, Playbooks, Library, Files and Assets. **Show everything** turns every kind on; **Just the work** goes back to the default. The filters are remembered per browser and shared by every project.
+The default is "the work": Comments, Jobs, Cards, Playbooks, Library, Files and Plugins. **Show everything** turns every kind on; **Just the work** goes back to the default. The filters are remembered per browser and shared by every project.
 
 ### Exporting the timeline
 

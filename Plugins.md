@@ -1,6 +1,6 @@
 Plugins extend what Castor can do: bring another tool's results into a project, enrich what Castor found, add actions to projects, cards and assets. Anyone can write one; admins install them. Every plugin runs **sandboxed**: in its own process with no access to the server's files, network or programs, acting in Castor only as its own account, with the permissions an admin approved, in the projects the admin chose.
 
-This is phase A of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage and logs. Events, network access, panels in the UI, unrestricted plugins and a public directory come later.
+This covers phases A and B of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens) and network access to the hosts a plugin names. Panels in the UI, unrestricted plugins and a public directory come later.
 
 ## Installing a plugin
 
@@ -9,13 +9,20 @@ This is phase A of the [plugin plan](https://github.com/emilyastranova/castor/bl
 - what it is: name, version, publisher, licence, homepage, size;
 - **Sandboxed**, and what that means;
 - **It can**: each Castor permission it asks for, in words ("Change assets: add, import and edit assets…");
+- **It connects to**: the hosts it may reach (and nowhere else), with a reminder that it can send there whatever it can read in Castor;
+- **It's told when**: the events it gets ("a new asset is found");
 - **It adds**: its actions, and where they show (the Assets page, cards, assets);
 - anything this Castor can't run yet (a plugin asking for network access, say), in which case it can't be installed;
 - for an update, what it now asks for that you hadn't approved before, marked **New**.
 
 Choose its projects (every project, or some), fill in its settings, tick **I've read what it can do and allow it**, and **Install**. It starts straight away.
 
-Castor's own plugin, **Nessus import**, is in the repository's [`plugins/nessus-import`](https://github.com/emilyastranova/castor/tree/main/plugins/nessus-import). Pack it with:
+Castor's own plugins are in the repository's [`plugins/`](https://github.com/emilyastranova/castor/tree/main/plugins) folder:
+
+- **Nessus import**: a `.nessus` scan becomes hosts, services and vulnerabilities, each linked to what it affects. No network.
+- **Shodan enrichment**: when a public host in scope is found, it looks it up on Shodan (its only network: `api.shodan.io`) and records open ports, web servers, names and known CVEs; also **Look up on Shodan** on a host and **Look up every host on Shodan** on the Assets page. It needs your Shodan API key (a secret setting).
+
+Pack one with:
 
 ```bash
 python3 plugins/pack.py plugins/nessus-import
@@ -54,11 +61,12 @@ Castor runs each plugin with [Deno](https://deno.com) and none of Deno's permiss
 | | A sandboxed plugin |
 | --- | --- |
 | This server's files | Can't read or write any (it gets an action's file only through Castor, in chunks) |
-| Network | None (declared hosts come in a later version) |
+| Network | None, or only the exact hosts its manifest names (`network:`), which you approve at install; an update that adds one asks again |
 | Programs, environment, native code | None |
 | Imports | Only files in its own folder and Castor's SDK; Castor checks the plugin's imports before each start and refuses one that reaches outside. No remote or npm imports: a plugin ships what it needs |
 | Castor | Only through its own account: a fresh token each start, with exactly the approved permissions, seeing only its projects. It can never call sign-in, tokens, plugins or MCP endpoints, administer Castor, or act as the person who ran it |
 | Memory | 512 MB |
+| Calls to Castor | At most 1200 a minute |
 
 Its account is named after it (`plugin-<id>`); it doesn't appear among people, can't sign in, and what it records says it came from the plugin.
 
@@ -75,6 +83,8 @@ description: Adds a host, to show how.
 license: MIT
 main: main.ts
 permissions: [projects:read, assets:write]   # Castor API scopes (not admin)
+# network: [api.example.com]               # hosts it may reach; plain fetch() works for these only
+# events: [asset.created]                   # what it's told about (see below)
 actions:
   - id: add-host
     label: Add a demo host
@@ -111,11 +121,34 @@ What `ctx` offers:
 | `ctx.storage.get/set/delete/list(…, {project})` | Its own key-value storage, instance-wide or per project (values up to 1 MB) |
 | `ctx.settings` | The settings an admin set, secret ones included |
 | `ctx.log`, `console.log` | Its log, on Settings → Plugins |
+| `ctx.events.on(name, handler)` | What it does when something happens in a project it's enabled in. The handler gets `event`: `name`, `at`, `project`, `data` |
 | `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
 
 To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as `plugins/nessus-import/deno.json` does; Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with `python3 plugins/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
 
-A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`network`, `events`, `hooks`, `ui`, `contents`, `runtime: unrestricted`).
+### Events
+
+| Event | When | `event.data` |
+| --- | --- | --- |
+| `asset.created` | a confirmed asset is new to the project | `asset`: id, type, key, label, fields, in_scope, scope_groups, confidence |
+| `asset.linked` | a new relationship between confirmed assets | `link`: id, kind, forward, from, to, fields |
+| `job.finished` | a card's job finished | `job`: id, status, exit_code, command_ref; `task` |
+| `run.finished` | a playbook run finished | `run`: id, playbook_id, status |
+| `task.moved` | a card moved to another column | `task`, `from`, `to` |
+| `comment.created` | someone commented on a card | `comment`: id, body, author; `task` |
+
+They arrive after the change is saved, one at a time per plugin (a slow plugin holds up only itself), and are retried a few times if the handler throws, then dropped and logged. What the plugin does itself isn't told back to it, so it can't loop. Events while Castor restarts are lost: they're notifications, not a log.
+
+```ts
+ctx.events.on("asset.created", async (e) => {
+  const { asset } = e.data as { asset: { type: string; fields: Record<string, unknown>; in_scope: boolean } };
+  if (asset.type !== "host" || !asset.in_scope) return;
+  const r = await fetch(`https://api.example.com/hosts/${asset.fields.ip}`);   // needs network: [api.example.com]
+  // … ctx.assets.bulk(e.project.id, { assets, links })
+});
+```
+
+A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `ui`, `contents`, `runtime: unrestricted`).
 
 ## See also
 
