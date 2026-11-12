@@ -1,6 +1,6 @@
 Plugins extend what Castor can do: bring another tool's results into a project, enrich what Castor found, add actions to projects, cards and assets. Anyone can write one; admins install them. Every plugin runs **sandboxed**: in its own process with no access to the server's files, network or programs, acting in Castor only as its own account, with the permissions an admin approved, in the projects the admin chose.
 
-This covers phases A and B of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens) and network access to the hosts a plugin names. Panels in the UI, unrestricted plugins and a public directory come later.
+This covers phases A to C of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, and panels (a plugin's own pages in Castor). Unrestricted plugins and a public directory come later.
 
 ## Installing a plugin
 
@@ -21,6 +21,7 @@ Castor's own plugins are in the repository's [`plugins/`](https://github.com/emi
 
 - **Nessus import**: a `.nessus` scan becomes hosts, services and vulnerabilities, each linked to what it affects. No network.
 - **Shodan enrichment**: when a public host in scope is found, it looks it up on Shodan (its only network: `api.shodan.io`) and records open ports, web servers, names and known CVEs; also **Look up on Shodan** on a host and **Look up every host on Shodan** on the Assets page. It needs your Shodan API key (a secret setting).
+- **BloodHound bridge**: **Import SharpHound data** (a SharpHound CE `.zip` or `.json`) on the Assets page records users, computers and domains, with sessions, admin rights, domain membership and trusts as relationships; an **Attack paths** tab on the Assets page shows everyone with a way to Domain Admins and their shortest path, and users and hosts get a **Path to Domain Admins** panel. No network.
 
 Pack one with:
 
@@ -62,6 +63,25 @@ An action that takes a file asks for one. It then runs in the background: a bar 
 
 Through the [MCP server](MCP-Server): `list_plugin_actions`, `run_plugin_action` (with a file as base64), `get_plugin_run`, `list_plugin_runs`. Through the API: `POST /api/plugins/{id}/actions/{action}` (a form with the file) or `POST /api/plugin-actions/run` (JSON).
 
+## Plugin panels
+
+A plugin can show pages of its own, where its manifest says:
+
+- **a tab on the Assets page** (next to Relationships and Triggers), filling it;
+- **a tab on cards**, after History;
+- **a panel in an asset's dialog**, for the asset types it names (the BloodHound bridge's Path to Domain Admins on users and hosts).
+
+They show in the projects the plugin is enabled in, to everyone who can see the project. The install review lists them.
+
+A panel is the plugin's own code, so Castor keeps it apart from yours:
+
+- It runs in a **sandboxed frame** with an origin of its own: it can't read Castor's page, your cookies or your session, open windows or move the page.
+- It has **no network at all**: it can't fetch anything, from Castor or anywhere else. It loads only the plugin's own files.
+- Everything it does goes through Castor, **as the plugin** (its permissions, its projects), never as you. People who can only view the project can only read through it; anything that changes something needs someone who can change the project.
+- Only Castor can frame it, and its address is signed, so only people Castor shows it to get it.
+
+Panels follow your theme (light or dark, your colours, the theme you chose).
+
 ## What "sandboxed" means
 
 Castor runs each plugin with [Deno](https://deno.com) and none of Deno's permissions:
@@ -94,6 +114,8 @@ icon: icon.svg                # optional: SVG, PNG or WebP, square, up to 256 KB
 permissions: [projects:read, assets:write]   # Castor API scopes (not admin)
 # network: [api.example.com]               # hosts it may reach; plain fetch() works for these only
 # events: [asset.created]                   # what it's told about (see below)
+# ui:                                       # its pages (see Panels below)
+#   - { id: overview, slot: project.page, title: Overview, path: ui/overview.html, icon: dashboard }
 actions:
   - id: add-host
     label: Add a demo host
@@ -132,6 +154,7 @@ What `ctx` offers:
 | `ctx.settings` | The shared settings an admin set, secret ones included. Settings each person sets for themselves are in `run.settings` and `event.settings` (the shared ones plus that person's) |
 | `ctx.log`, `console.log` | Its log, on Settings → Plugins |
 | `ctx.events.on(name, handler)` | What it does when something happens in a project it's enabled in. The handler gets `event`: `name`, `at`, `project`, `user` (who caused it, or null), `settings`, `data` |
+| `ctx.ui.on(name, handler, {readOnly})` | Answers its panels' `Castor.call(name, args)`. The handler gets `call`: `name`, `args`, `panel`, `user` (with `can_write`), `project`, `task`, `asset`, `settings`; what it returns goes back to the panel. Viewers reach only handlers marked `readOnly: true` |
 | `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `settings`, `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
 
 To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as `plugins/nessus-import/deno.json` does; Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with `python3 plugins/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
@@ -158,9 +181,24 @@ ctx.events.on("asset.created", async (e) => {
 });
 ```
 
+### Panels
+
+A panel is an HTML page in the plugin (`path:`), with its CSS, scripts and pictures next to it. Slots: `project.page` (an Assets page tab), `card.tab`, `asset.panel` (with `asset_types: [host, user]` to limit it, and `height:` for its first height). Castor puts a small SDK, `Castor`, at the top of the page:
+
+```js
+const ctx = await Castor.ready();     // { plugin, panel, project, task, asset, user: { …, can_write } }
+const hosts = await Castor.api.get(`/api/projects/${ctx.project.id}/assets`, { type: "host" });  // as the plugin
+const paths = await Castor.call("paths", { sid });   // ctx.ui.on("paths", …) in main.ts
+Castor.open({ asset: id });           // open an asset, or { card: id }
+Castor.notify("Saved");
+Castor.onTheme((theme) => redraw());  // the theme changed
+```
+
+The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab fills the page). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. `plugins/bloodhound/ui/` is a worked example.
+
 **The icon** shows in the install review, on Settings → Plugins and Your plugin settings, and while its actions run, on a white tile so brand colours read in every theme. An SVG icon may only draw: one with scripts, event attributes (`onload=`), `foreignObject`, entities or links to anything but `#…` or a `data:image/…` is refused. If it's someone's logo, say where it came from and under what licence (the official plugins keep that in `ICON-CREDITS.md`).
 
-A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `ui`, `contents`, `runtime: unrestricted`).
+A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `contents`, `runtime: unrestricted`).
 
 ## See also
 
