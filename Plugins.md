@@ -1,6 +1,6 @@
 Plugins extend what Castor can do: bring another tool's results into a project, enrich what Castor found, add actions to projects, cards and assets. Anyone can write one; admins install them. Every plugin runs **sandboxed**: in its own process with no access to the server's files, network or programs, acting in Castor only as its own account, with the permissions an admin approved, in the projects the admin chose.
 
-This covers phases A to C of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, and panels (a plugin's own pages in Castor). Unrestricted plugins and a public directory come later.
+This covers phases A to D of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, panels (a plugin's own pages in Castor), and unrestricted plugins for the few that need the whole server. A public directory comes later.
 
 ## Installing a plugin
 
@@ -22,6 +22,8 @@ Castor's own plugins are in the repository's [`plugins/`](https://github.com/emi
 - **Nessus import**: a `.nessus` scan becomes hosts, services and vulnerabilities, each linked to what it affects. No network.
 - **Shodan enrichment**: when a public host in scope is found, it looks it up on Shodan (its only network: `api.shodan.io`) and records open ports, web servers, names and known CVEs; also **Look up on Shodan** on a host and **Look up every host on Shodan** on the Assets page. It needs your Shodan API key (a secret setting).
 - **BloodHound bridge**: **Import SharpHound data** (a SharpHound CE `.zip` or `.json`) on the Assets page records users, computers and domains, with sessions, admin rights, domain membership and trusts as relationships; an **Attack paths** tab on the Assets page shows everyone with a way to Domain Admins and their shortest path, and users and hosts get a **Path to Domain Admins** panel. No network.
+- **DOCX report**: **Write DOCX report** on a project or a card writes its findings (by severity, with what each affects), hosts and pinned notes as a Word document, attached to the card (or a new "Report" card). No network.
+- **Watch folder** (*unrestricted*): files dropped in a folder on the Castor server (`/data/inbox/<project code name>/`) become cards with the file attached, and a plugin that imports that kind of file (Nessus, SharpHound) runs on them.
 
 Pack one with:
 
@@ -62,6 +64,19 @@ A plugin's actions appear where it says, in the projects it's enabled in, for pe
 An action that takes a file asks for one. It then runs in the background: a bar on the Assets page shows how far along it is, and when it's done a message says what it did ("Imported 42 hosts, 59 services and 119 findings (8 critical, 5 high…)"). The project's timeline records each run (filter **Plugins** on Home), on the card it ran on, if any.
 
 Through the [MCP server](MCP-Server): `list_plugin_actions`, `run_plugin_action` (with a file as base64), `get_plugin_run`, `list_plugin_runs`. Through the API: `POST /api/plugins/{id}/actions/{action}` (a form with the file) or `POST /api/plugin-actions/run` (JSON).
+
+## Unrestricted plugins
+
+Almost every plugin is sandboxed. A few need what a sandbox can't give, like Watch folder reading a folder on the server; those say `runtime: unrestricted`, and run with **full access to the Castor server**: its files (configuration, the database password, the vault key, every project's data), its programs and any network. Castor can't limit or watch what one does, so:
+
+- **Restricted mode** is on until an admin turns it off (Settings → Plugins, top of the page). While it's on, unrestricted plugins can't be installed, turned on or run, and turning it back on stops them. A server started with `CASTOR_PLUGINS_RESTRICTED=true` keeps it on for good.
+- **Installing** one shows what it can do in red, above everything else, and you type the plugin's id to confirm.
+- It carries a red **Unrestricted** badge on Settings → Plugins and in its actions' tooltips, and each time it starts it's written in the activity log.
+- An unrestricted plugin can also put a script in Castor's own page (`page.script`), which acts as whoever is looking.
+
+Turn restricted mode off only for a plugin you trust as much as Castor itself.
+
+**Safe mode.** If a plugin misbehaves badly, start the server with `CASTOR_PLUGINS_SAFE_MODE=true`: no plugin runs, and you can remove or turn off the culprit from Settings → Plugins. Start it again without the variable afterwards.
 
 ## Plugin panels
 
@@ -149,6 +164,7 @@ What `ctx` offers:
 | | |
 | --- | --- |
 | `ctx.api.get/post/patch/put/delete(path, …)` | Any of Castor's [REST endpoints](API-and-Tokens), as the plugin; throws `CastorError` (with `status`) on 4xx/5xx |
+| `ctx.api.upload(path, {name, bytes, contentType}, fields?)` | An endpoint that takes a file, such as attaching one to a card: `` ctx.api.upload(`/api/tasks/${id}/attachments`, { name: "report.docx", bytes }) `` (up to 20 MB) |
 | `ctx.assets.bulk(projectId, {assets, links, task_id})` | Many assets and [relationships](Assets#relationships) at once, merged like a tool's results; `ref` names an asset so links can point at it. Returns what was created, updated and skipped |
 | `ctx.storage.get/set/delete/list(…, {project})` | Its own key-value storage, instance-wide or per project (values up to 1 MB) |
 | `ctx.settings` | The shared settings an admin set, secret ones included. Settings each person sets for themselves are in `run.settings` and `event.settings` (the shared ones plus that person's) |
@@ -196,9 +212,11 @@ Castor.onTheme((theme) => redraw());  // the theme changed
 
 The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab fills the page). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. `plugins/bloodhound/ui/` is a worked example.
 
+**Page scripts** (unrestricted plugins only): `ui: [{ id: badge, slot: page.script, title: Badge, path: ui/badge.js }]` loads `badge.js` into Castor's own page for people in the plugin's projects. It gets `window.castorPage` (`user`, `notify(text)`, `goto(path)`, `onNavigate(fn)`, `onEvent(fn)`) and can `fetch` Castor's API as the person looking.
+
 **The icon** shows in the install review, on Settings → Plugins and Your plugin settings, and while its actions run, on a white tile so brand colours read in every theme. An SVG icon may only draw: one with scripts, event attributes (`onload=`), `foreignObject`, entities or links to anything but `#…` or a `data:image/…` is refused. If it's someone's logo, say where it came from and under what licence (the official plugins keep that in `ICON-CREDITS.md`).
 
-A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `contents`, `runtime: unrestricted`).
+A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `contents`).
 
 ## See also
 
