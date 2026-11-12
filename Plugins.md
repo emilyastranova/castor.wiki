@@ -1,6 +1,6 @@
 Plugins extend what Castor can do: bring another tool's results into a project, enrich what Castor found, add actions to projects, cards and assets. Anyone can write one; admins install them. Every plugin runs **sandboxed**: in its own process with no access to the server's files, network or programs, acting in Castor only as its own account, with the permissions an admin approved, in the projects the admin chose.
 
-This covers phases A to D of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, panels (a plugin's own pages in Castor), and unrestricted plugins for the few that need the whole server. A public directory comes later.
+This covers phases A to D of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, panels (a plugin's own pages in Castor), unrestricted plugins for the few that need the whole server, and new kinds of asset and relationship. A public directory comes later.
 
 ## Installing a plugin
 
@@ -23,6 +23,7 @@ Castor's own plugins are in the repository's [`plugins/`](https://github.com/emi
 - **Shodan enrichment**: when a public host in scope is found, it looks it up on Shodan (its only network: `api.shodan.io`) and records open ports, web servers, names and known CVEs; also **Look up on Shodan** on a host and **Look up every host on Shodan** on the Assets page. It needs your Shodan API key (a secret setting).
 - **BloodHound bridge**: **Import SharpHound data** (a SharpHound CE `.zip` or `.json`) on the Assets page records users, computers and domains, with sessions, admin rights, domain membership and trusts as relationships; an **Attack paths** tab on the Assets page shows everyone with a way to Domain Admins and their shortest path, and users and hosts get a **Path to Domain Admins** panel. No network.
 - **DOCX report**: **Write DOCX report** on a project or a card writes its findings (by severity, with what each affects), hosts and pinned notes as a Word document, attached to the card (or a new "Report" card). No network.
+- **Source Code Review**: adds **repositories**, **source files** and **symbols** (functions, classes, routes…) as kinds of asset, with *imports*, *defines*, *calls*, *passes data to*, *tests*, *serves* and *deployed to* as relationships, and lets a finding *affect* a file or symbol. **Import source code** (a `.zip`, `.tar.gz` or `.tar` of a repository) lists its files, works out what imports what in a dozen languages and marks entry points, routes, sign-in code, SQL, tests and configuration; the **Code map** tab on the Assets page shows each repository as a folder tree with every file's relationships and review state, and adds files, symbols and relationships by hand. No network.
 - **Watch folder** (*unrestricted*): files dropped in a folder on the Castor server (`/data/inbox/<project code name>/`) become cards with the file attached, and a plugin that imports that kind of file (Nessus, SharpHound) runs on them.
 
 Pack one with:
@@ -196,6 +197,34 @@ ctx.events.on("asset.created", async (e) => {
   // … ctx.assets.bulk(e.project.id, { assets, links })
 });
 ```
+
+### Asset types and relationship kinds
+
+A plugin can add kinds of asset and of relationship, which then work like Castor's own: on the Assets page, in search, filters, the Relationships graph, triggers, command arguments and the MCP tools (`add_asset`, `link_assets`, `bulk_assets`).
+
+```yaml
+asset_types:
+  - name: source_file              # lowercase, up to 16 characters, not one of Castor's (host, file…)
+    label: Source file
+    plural: Source files
+    icon: code                     # a Material Symbols name
+    fields:                        # text (the default), number, bool or list
+      - { name: repo, label: Repository }
+      - { name: path, label: Path }
+      - { name: lines, label: Lines, type: number }
+    identity: [repo, path]         # the same values are the same asset; all must be set
+    label_template: "{repo}/{path}"
+link_kinds:
+  - name: imports                  # up to 24 characters
+    forward: imports               # read from the first asset…
+    reverse: imported by           # …and from the second
+    pairs: [[source_file, source_file]]   # [from type, to type]; Castor's types or the plugin's
+    details: [{ name: line, label: Line }]
+  - name: affects                  # one of Castor's kinds, with only pairs: more types it connects
+    pairs: [[vulnerability, source_file]]
+```
+
+Names are unique across plugins (installing one whose names another plugin already adds is refused). If the plugin is removed, its assets stay in their projects as a plain type until a plugin adds the type again. `plugins/source-code-review/` is a worked example.
 
 ### Panels
 
