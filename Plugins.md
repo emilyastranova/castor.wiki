@@ -42,6 +42,14 @@ Each plugin on **Settings → Plugins** shows its version, status (**Running**, 
 
 Installs, updates, changes and removals are in **Settings → Activity log**.
 
+### Settings each person sets
+
+Some settings are better each person's own: an API key for an outside service, say, so lookups are on each person's account. For each setting the plugin allows it for, tick **Each person's own** (at install or in its settings); the shared value goes, and the plugin's card says how many people have set theirs. Some plugins mark a setting as always each person's, or as always one value for everyone.
+
+People set theirs in **Your plugin settings** (the account menu): the plugins they use that ask for something of theirs, with **Needs yours** or **Set**. Secret values go in the vault and are never shown again. Running an action that needs a value someone hasn't set tells them so, with **Set it**.
+
+A person's own values are used for what they do: the actions they run, and events they cause: a host they add, results of a card's run they started, a playbook run they started. Changes nobody made by hand (or that a plugin made) have no person, so a plugin whose key is each person's can't act on those. Neither API tokens nor plugins can read anyone's values.
+
 ## Using a plugin's actions
 
 A plugin's actions appear where it says, in the projects it's enabled in, for people who can change the project:
@@ -82,6 +90,7 @@ publisher: you
 description: Adds a host, to show how.
 license: MIT
 main: main.ts
+icon: icon.svg                # optional: SVG, PNG or WebP, square, up to 256 KB
 permissions: [projects:read, assets:write]   # Castor API scopes (not admin)
 # network: [api.example.com]               # hosts it may reach; plain fetch() works for these only
 # events: [asset.created]                   # what it's told about (see below)
@@ -94,6 +103,7 @@ actions:
 settings:
   - { name: address, label: Address, type: text, default: 10.0.0.1 }
   # types: text, number, bool, select (with options), secret (stored in the vault)
+  # per_user: allowed (the admin may make it each person's own; the default), required, or never
 ```
 
 ```ts
@@ -119,10 +129,10 @@ What `ctx` offers:
 | `ctx.api.get/post/patch/put/delete(path, …)` | Any of Castor's [REST endpoints](API-and-Tokens), as the plugin; throws `CastorError` (with `status`) on 4xx/5xx |
 | `ctx.assets.bulk(projectId, {assets, links, task_id})` | Many assets and [relationships](Assets#relationships) at once, merged like a tool's results; `ref` names an asset so links can point at it. Returns what was created, updated and skipped |
 | `ctx.storage.get/set/delete/list(…, {project})` | Its own key-value storage, instance-wide or per project (values up to 1 MB) |
-| `ctx.settings` | The settings an admin set, secret ones included |
+| `ctx.settings` | The shared settings an admin set, secret ones included. Settings each person sets for themselves are in `run.settings` and `event.settings` (the shared ones plus that person's) |
 | `ctx.log`, `console.log` | Its log, on Settings → Plugins |
-| `ctx.events.on(name, handler)` | What it does when something happens in a project it's enabled in. The handler gets `event`: `name`, `at`, `project`, `data` |
-| `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
+| `ctx.events.on(name, handler)` | What it does when something happens in a project it's enabled in. The handler gets `event`: `name`, `at`, `project`, `user` (who caused it, or null), `settings`, `data` |
+| `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `settings`, `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
 
 To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as `plugins/nessus-import/deno.json` does; Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with `python3 plugins/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
 
@@ -147,6 +157,8 @@ ctx.events.on("asset.created", async (e) => {
   // … ctx.assets.bulk(e.project.id, { assets, links })
 });
 ```
+
+**The icon** shows in the install review, on Settings → Plugins and Your plugin settings, and while its actions run, on a white tile so brand colours read in every theme. An SVG icon may only draw: one with scripts, event attributes (`onload=`), `foreignObject`, entities or links to anything but `#…` or a `data:image/…` is refused. If it's someone's logo, say where it came from and under what licence (the official plugins keep that in `ICON-CREDITS.md`).
 
 A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `ui`, `contents`, `runtime: unrestricted`).
 
