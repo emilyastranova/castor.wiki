@@ -7,7 +7,7 @@ An archive is a zip file named `<label>….castor.zip`. Inside (`transfer.py`):
 | Path | Contents |
 | --- | --- |
 | `manifest.json` | Format version, Castor version, who exported it and when, what it contains, and how secrets were handled |
-| `library/{parsers,commands,tools,playbooks}/<id>.yaml` | Library items, as their YAML |
+| `library/{parsers,commands,tools,playbooks,themes}/<id>.yaml` | Library items and custom [themes](Themes), as their YAML |
 | `library/variable_kinds.json` | Variable kinds |
 | `variable_sets.json` | Variable sets (secrets only with a passphrase, see below) |
 | `projects/<id>.json` | Every row of each project |
@@ -43,7 +43,7 @@ Without a passphrase, "passwords, hashes, keys and credential secrets are left o
 | What | Where | Who |
 | --- | --- | --- |
 | One project | The project board's menu → **Export project…** | Anyone who can see the project; including secrets needs an operator |
-| Your library items | **Export** (download icon) on the Library, Parsers, Playbooks and Variables pages | Anyone; secrets need an operator |
+| Your library items | **Export** (download icon) on the Library, Parsers, Playbooks and Variables pages, and Settings → Themes | Anyone; secrets need an operator |
 | Everything | **Settings → Import and export → Export everything…** | Admins |
 
 Library-page exports take your own items on that page (commands, tools and the parsers they use on the Library page; parsers; playbooks; variable sets; variable kinds) as one `.castor.zip`. To share a single command, tool or playbook, open it and export it alone as YAML.
@@ -57,7 +57,7 @@ The API is `POST /api/export` with `{"projects": [...], "commands": [...], "tool
 | What | Where |
 | --- | --- |
 | A project | **Projects** page → **Import project…** |
-| Library items | **Import** (upload icon) on the Library, Parsers, Playbooks and Variables pages |
+| Library items | **Import** (upload icon) on the Library, Parsers, Playbooks and Variables pages, and Settings → Themes (themes: admins only) |
 | Any archive | **Settings → Import and export → Import…** |
 
 You can import a `.castor.zip`, or a single command, tool or playbook as a `.yaml` file. Importing needs the operator role.

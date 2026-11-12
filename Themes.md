@@ -2,12 +2,14 @@
 
 A theme restyles Castor's web UI: colours for light and dark, fonts, corners, elevation, icons and any extra CSS. Everyone starts on **Castor's own look** (soft Material 3, coloured from their theme colour) and can pick another theme under **Account and password → Theme** ([People and Notifications](People-and-Notifications#your-profile)). The choice follows their account; their browser remembers it so pages, and the sign-in page, open in it straight away.
 
+Admins choose the **default for everyone** at the top of **Settings → Themes** (or **Make it the default** on a theme's menu): the theme of everyone who hasn't picked one, and of the sign-in page on a browser that has never signed in. People who picked a theme keep it; in their account they see "The default for everyone is …" and can **Follow the default** again. Picking **Castor** is a choice too, so it stays when the default changes. Deleting the default theme makes Castor's own look the default.
+
 ## Where themes come from
 
-- **Built-in themes** are YAML files in the server's `themes/` folder (`CASTOR_THEMES_DIR`, mounted read-only in the compose stack). They load at start-up and can't be changed in the UI; a file that's removed retires its theme at the next start and its users go back to Castor's own look. Castor ships **AstraLabs** (carbon, bone and acid, after the [AstraLabs design system](https://astralabs.dev/design)); its file, [`themes/astralabs.yaml`](https://github.com/emilyastranova/castor/blob/main/themes/astralabs.yaml), is the fullest example.
-- **Custom themes** are added by admins in **Settings → Themes**: **New theme** starts from a commented template, **Duplicate** copies any theme (built-ins too) to change, **Download YAML** saves one. In the editor, **Try it** checks the YAML and dresses the whole app in it until you save, stop or close, so you can look at the board, a card and a dialog before anyone else sees it. Deleting a custom theme sends the people using it back to Castor's own look. The same is in the API (`/api/themes`) and the [MCP server](MCP-Server) (`list_themes`, `check_theme`, `create_theme`, `update_theme`, `delete_theme`); changing themes needs an admin.
+- **Built-in themes** are YAML files in the server's `themes/` folder (`CASTOR_THEMES_DIR`, mounted read-only in the compose stack). They load at start-up and can't be changed in the UI; a file that's removed retires its theme at the next start and its users go back to Castor's own look. Castor ships **AstraLabs** (carbon, bone and acid, after the [AstraLabs design system](https://astralabs.dev/design)), **High contrast** (black and white, strong outlines, underlined links, a thick focus ring; every text colour 7:1 or more, light and dark) and **Compact** (Castor's own look with tighter spacing and slightly smaller text). [`themes/astralabs.yaml`](https://github.com/emilyastranova/castor/blob/main/themes/astralabs.yaml) is the fullest example, [`themes/compact.yaml`](https://github.com/emilyastranova/castor/blob/main/themes/compact.yaml) the smallest.
+- **Custom themes** are added by admins in **Settings → Themes**: **New theme** starts from a commented template, **Duplicate** copies any theme (built-ins too) to change, **Download YAML** saves one. In the editor, **Try it** checks the YAML and dresses the whole app in it until you save, stop or close, so you can look at the board, a card and a dialog before anyone else sees it. Deleting a custom theme sends the people using it back to the default. **Import** and **Export** (the upload and download icons) move custom themes between instances as a `.castor.zip`, or one theme as its `.yaml` ([Import and Export](Import-and-Export)); only admins import them. The same is in the API (`/api/themes`) and the [MCP server](MCP-Server) (`list_themes`, `check_theme`, `create_theme`, `update_theme`, `delete_theme`); changing themes needs an admin.
 
-The server checks every theme and compiles it to CSS kept to that theme (`html:root[data-skin='<id>']`), so a theme only ever styles the app for the people who picked it, and its CSS can't load from other sites or run script. It doesn't check contrast: that part is yours.
+The server checks every theme and compiles it to CSS kept to that theme (`html:root[data-skin='<id>']`), so a theme only ever styles the app for the people who picked it, and its CSS can't load from other sites or run script. It also checks contrast and warns (without refusing) when a text colour falls below 4.5:1 on a surface it's written on: see [The contrast check](#the-contrast-check).
 
 ## A small theme
 
@@ -57,6 +59,8 @@ Anything a theme leaves out keeps Castor's value, so a theme can be as small as 
 | `type.icon_fill` | (Castor's) | `false` never fills icons, `true` always does; left out, the active navigation icon is filled. |
 | `shape.square` | `false` | Square every corner in the app (pills, avatars, dialogs, chips), except spinners and radio buttons. |
 | `shape.corners` | Castor's | Any of `extra-small` (4px), `small` (8px), `medium` (12px), `large` (16px), `extra-large` (28px), as a length. |
+| `size.spacing` | `0.25rem` | How dense the interface is: the step every padding, gap and control height is a multiple of (Tailwind's `--spacing`), `0.15rem`–`0.4rem` (or px). `0.2rem` is a fifth tighter. |
+| `size.text` | `1` | Scales every type style, `0.75`–`1.5` (`0.9375` is 15px body text instead of 16px). |
 | `elevation` | `shadow` | `shadow` (Material shadows), `hairline` (a 1px `outline-variant` line instead of every shadow, brighter on hover) or `none`. |
 | `colours.dark`, `colours.light` | `{}` | Colour roles for each mode (see below). A dark-only theme has no `light`, and the other way round. |
 | `preview` | from the colours | Four `#rrggbb` colours for the picker's tile: background, surface, text, accent. |
@@ -104,6 +108,17 @@ out from the person's colour, vivid enough to read on the theme's surfaces (ligh
 dark tones on light), and your values are what they get with "Default". So write your CSS
 against `var(--md-sys-color-primary)` and `var(--theme-primary-hover)`, not a hex, and it follows
 their colour.
+
+## The contrast check
+
+Every theme is checked against WCAG's 4.5:1 for normal text: each text role on the surfaces it's
+written on (`on-surface` on `surface` and every `surface-container…`, `on-surface-variant` on the
+surfaces, `primary` and `error` as text on `surface`, each `on-x` on its `x`, `inverse-on-surface` on
+`inverse-surface`), in each of the theme's modes. Roles the theme leaves out are Castor's own; a pair
+that is Castor's on both sides isn't reported, and a colour the check can't work out (`color-mix()`,
+`oklch()`) is skipped. It's a warning, not a refusal: the editor lists the pairs below 4.5:1, worst
+first, after **Try it** or **Save**, and Settings → Themes shows how many a theme has
+(`GET /api/themes` returns them as `contrast`). Code: `theme_contrast.py`.
 
 ## Extra CSS
 
