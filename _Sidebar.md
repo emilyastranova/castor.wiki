@@ -31,6 +31,7 @@
 - [API and Tokens](API-and-Tokens)
 - [MCP Server](MCP-Server)
 - [Import and Export](Import-and-Export)
+- [Plugins](Plugins)
 
 **Reference**
 - [Playbook spec](https://github.com/emilyastranova/castor/blob/main/docs/PLAYBOOK_SPEC.md)
