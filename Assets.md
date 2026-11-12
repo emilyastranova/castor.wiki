@@ -10,12 +10,12 @@ Each asset has a type and an **identity key**: anything reported with the same k
 
 | Type | Fields | Identity (key) |
 | --- | --- | --- |
-| Host | `ip` (Address), `hostname`, `os`, `domain`, `status`, `smb_signing` (SMB signing required, yes/no), `smbv1` (yes/no), `mac` | The address, or the hostname if there's no address (`10.0.0.5`) |
+| Host | `ip` (Address), `hostname`, `os`, `domain`, `status`, `smb_signing` (SMB signing required, yes/no), `smbv1` (yes/no), `mac`, `netbios_name`, `site` (AD site), `roles` (a list: dc, server, workstation, jumpbox, pivot, compromised…), `gateway`, `dns_servers` | The address, or the hostname if there's no address (`10.0.0.5`) |
 | Service | `host`, `port`, `proto` (default `tcp`), `name` (Service), `product`, `version`, `state`, `tls`, `cert_subject`, `cert_expires` | `host:port/proto` (`10.0.0.5:445/tcp`) |
 | URL | `url`, `status`, `title`, `length`, `content_type`, `webserver`, `tech` (technologies) | The URL |
-| Domain | `name`, `ips` (Addresses) | The name, lower case |
-| User | `username`, `domain`, `enabled`, `groups` | `domain\username`, lower case |
-| Credential | `username`, `domain`, `kind` (default `password`), `fingerprint` | User, kind and a fingerprint of the secret |
+| Domain | `name`, `ips` (Addresses), `netbios_name`, `forest_root`, `functional_level`, `sid` | The name, lower case |
+| User | `username`, `domain`, `enabled`, `groups`, `sid`, `admin_count` (yes/no), `kerberoastable` (has an SPN, yes/no), `spns`, `asreproastable` (yes/no), `privileges` (SeDebugPrivilege…), `ad_description` | `domain\username`, lower case |
+| Credential | `username`, `domain`, `kind` (default `password`; also `ntlm_hash`, `kerberos_ticket`, `ssh_key`…), `fingerprint`, `valid_until`, `elevated` (yes/no) | User, kind and a fingerprint of the secret |
 | Share | `host`, `name` (Share), `access`, `remark` | `\\host\name`, lower case |
 | Vulnerability | `id` (a CVE, a nuclei template, a check), `target`, `title`, `severity` (info, low, medium, high, critical), `cves`, `tool` (Found by), `detail` | `id@target`, lower case (`cve-2021-41773@shop.acme.test`), or just the id when there's no target |
 | File | `path`, `name`, `host`, `share`, `size`, `sha256`, `attachment` (Downloaded copy) | The path, lower case: `\\host\share\dir\file` on a share (written that way whether it came as `//host/share/…` or `smb://…`), `host:/path` on a host |
@@ -150,9 +150,17 @@ A relationship says how two assets are connected, read from either end:
 | `belongs_to` | credential → user | "belongs to" / "has credential" |
 | `downloaded_from` | file → share, host, URL or service | "downloaded from" / "gave" |
 | `affects` | vulnerability → host, service, URL or domain | "affects" / "affected by" |
+| `joined_to` | host → domain | "joined to" / "has computer" (details: `role`) |
+| `dc_of` | host → domain | "domain controller of" / "has domain controller" (`site`, `is_pdc`) |
+| `in_domain` | user or credential → domain | "account in" / "has account" (`role`: standard_user, domain_admin, service_account) |
+| `trusts` | domain → domain | "trusts" / "trusted by" (`type`: parent_child, tree_root, external, forest; `direction`; `transitive`) |
+| `session_on` | user or credential → host | "has a session on" / "has a session of" (`session_type`: interactive, rdp, network, service; `logon_id`) |
+| `authenticates_to` | user → host or service, credential → service | "authenticates to" / "authenticates" (`protocol`: Kerberos, NTLM, LDAP) |
+| `uses_dns` | host → host | "uses DNS server" / "DNS server for" (`order`: primary, secondary) |
+| `routes_via` | host → host | "routes through" / "gateway for" (`interface`, `network`) |
 | `related` | any two | "related to" |
 
-Each keeps where it came from (a tool's results on a card, or the person who noted it), when it was first and last seen, details (the protocol and port a login worked over) and a note.
+Each keeps where it came from (a tool's results on a card, or the person who noted it), when it was first and last seen, details (the protocol and port a login worked over) and a note. The details in brackets are the ones Castor offers to fill in when you add one by hand; any others can be recorded through the API. Use a specific kind rather than `related` with a description in its details: specific kinds read properly both ways, are checked against the types they connect, filter (`has_domain_controller:*`, `has_a_session_of:alice`) and can trigger runs.
 
 **From results**: nmap, NetExec, httpx and ffuf put services and URLs on hosts and domains resolving to them; a NetExec login records where the credential worked, whose it is and who is admin; files listed or downloaded from shares are on or downloaded from them; a vulnerability affects what it was found on (see the tables above).
 
