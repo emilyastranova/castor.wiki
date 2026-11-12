@@ -1,4 +1,4 @@
-Assets are a project's inventory of what it has found: hosts, services, URLs, domains, users, credentials, shares and vulnerabilities, kept as records Castor understands rather than as files. Scans add to them automatically, several tools reporting on the same thing add to one record, and triggers can run a command or playbook when something new turns up. Anything people or tools merely *mention* (in a comment, a post, a card, a note, output no parser reads, or a picture the AI reads) is suggested, waiting for someone to confirm it.
+Assets are a project's inventory of what it has found: hosts, services, URLs, domains, users, credentials, shares, files and vulnerabilities, kept as records Castor understands rather than as files. Scans add to them automatically, several tools reporting on the same thing add to one record, Castor records how they're connected (these credentials work on that host, this user is an admin there, this file came from that share), and triggers can run a command or playbook when something new turns up. Anything people or tools merely *mention* (in a comment, a post, a card, a note, output no parser reads, or a picture the AI reads) is suggested, waiting for someone to confirm it.
 
 "Assets" are not "artifacts": artifacts are the files a job uploads ([Jobs and Output](Jobs-and-Output#artifacts)).
 
@@ -18,10 +18,11 @@ Each asset has a type and an **identity key**: anything reported with the same k
 | Credential | `username`, `domain`, `kind` (default `password`), `fingerprint` | User, kind and a fingerprint of the secret |
 | Share | `host`, `name` (Share), `access`, `remark` | `\\host\name`, lower case |
 | Vulnerability | `id` (a CVE, a nuclei template, a check), `target`, `title`, `severity` (info, low, medium, high, critical), `cves`, `tool` (Found by), `detail` | `id@target`, lower case (`cve-2021-41773@shop.acme.test`), or just the id when there's no target |
+| File | `path`, `name`, `host`, `share`, `size`, `sha256`, `attachment` (Downloaded copy) | The path, lower case: `\\host\share\dir\file` on a share (written that way whether it came as `//host/share/…` or `smb://…`), `host:/path` on a host |
 
 `ip` is accepted as a type name and stored as a host. Hostnames and domain names are lower-cased and lose a trailing dot; addresses are normalised.
 
-Assets are linked to each other: a service, share or URL is **on** a host, a domain **resolves to** a host, and a credential is **valid on** a host (from a NetExec login that worked). The asset dialog shows links both ways ("on" / "has").
+Assets are connected by [relationships](#relationships): a service is **on** a host, a credential **works on** it, a user is **admin on** it.
 
 ## Where assets come from
 
@@ -49,12 +50,14 @@ Generic parsers (`lines`, `regex`) produce plain text; a command's output says w
 | `url` | `https://acme.example/login` | A URL |
 | `service` | `10.0.0.5:3389` | A service, on its host |
 | `share` | `10.0.0.5 SYSVOL READ` | A share with its access, on its host |
-| `login` | NetExec's `SMB 10.0.0.5 445 DC01 [+] corp\alice:… (Pwn3d!)` | A credential (admin when Pwn3d), **valid on** that host; its secret is kept only if the line shows it unmasked |
-| `vulnerability` | nuclei's `[template] [http] [critical] https://… `, a line with a CVE, or a check name | A vulnerability with its severity and target (the card's `target`/`host`/`url`/`image` argument when the line doesn't say) |
+| `login` | NetExec's `SMB 10.0.0.5 445 DC01 [+] corp\alice:… (Pwn3d!)` | A credential that **works on** that host and its service (with the protocol and port), the user it **belongs to**, and with Pwn3d! that user **admin on** the host; the secret is kept only if the line shows it unmasked |
+| `vulnerability` | nuclei's `[template] [http] [critical] https://… `, a line with a CVE, or a check name | A vulnerability with its severity and target (the card's `target`/`host`/`url`/`image` argument when the line doesn't say), which **affects** the URL, service or host it was found on when that's known |
+| `file` | `\\10.0.0.5\Finance\q3.xlsx`, `//10.0.0.5/SYSVOL/…/Groups.xml [size:1234]` (NetExec's spider), or `/etc/passwd` | A file **on** its share (and the share on its host), or on the card's target host |
+| `download` | the same | A file **downloaded from** its share or host; when the job kept a file of the same name as an artifact, the asset links to that **Downloaded copy** |
 
 The built-in commands use them: subfinder and dnsx (domains, hosts), NetExec shares and logins, nuclei, trivy, testssl, ssh-audit and the HTTP security headers check (vulnerabilities).
 
-Each batch writes one entry to the timeline ("Found 3 hosts and 5 services", feed kind Assets).
+Each batch writes one entry to the timeline ("Found 3 hosts and 5 services", feed kind Assets), and one for new relationships ("Found 4 relationships (works on ×3, admin on ×1)").
 
 **Collect from past results** (shown while the inventory is empty; **Look through past notes and results** under Suggested) records assets from every result the project's jobs already produced, oldest first, and suggests what the project's comments, posts, cards and notes already mention. Triggers don't fire for these.
 
@@ -94,7 +97,7 @@ Every report is an **observation**: which source said what (a parser on a job an
 
 ## The Assets page
 
-**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has three tabs, **Inventory**, **Suggested** (with the number waiting) and **Triggers**.
+**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has four tabs, **Inventory**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
 
 The Inventory tab shows:
 
@@ -103,7 +106,7 @@ The Inventory tab shows:
 - **Import** and **Add**,
 - the filter box, then the table: with one type picked, a column per field of that type; with **All**, the type and a Details summary; then each asset's links and when it was last seen.
 
-Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, **Linked** assets and **Triggered runs**.
+Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, a file's **Downloaded copy**, its **Relationships** and **Triggered runs**.
 
 ### Filtering
 
@@ -117,6 +120,8 @@ The filter box takes the same syntax the server's `parse_where` reads:
 | `field!=value` | it doesn't (or isn't set) |
 | `field>n`, `>=`, `<`, `<=` | compared as numbers |
 | `title:"Sign in"` | quoted values can have spaces |
+| `valid_on:dc01` | it has that [relationship](#relationships) to an asset whose name says `dc01` (`*` for any); each kind works by its name or its reverse (`accepts`, `has_admin`, `gave`, `affected_by`…), `linked:` for any kind |
+| `has_admin!=*` | it has no such relationship |
 
 Several terms must all match. Examples:
 
@@ -126,7 +131,36 @@ port:445                     SMB services
 port>1000 name:http          web services on high ports
 os:windows domain:corp       Windows hosts in the corp domain
 status=200                   URLs that answered 200
+accepts:*                    hosts some credential works on
+has_admin:svc_backup         hosts svc_backup is an admin on
+valid_on:10.0.0.5            credentials that work on 10.0.0.5
+affected_by:*                what a vulnerability was found on
 ```
+
+## Relationships
+
+A relationship says how two assets are connected, read from either end:
+
+| Kind | From → to | Reads |
+| --- | --- | --- |
+| `on` | service, share or URL → host; file → share or host | "on" / "has" |
+| `resolves_to` | domain → host | "resolves to" / "resolved from" |
+| `valid_on` | credential → host, service, URL or share | "works on" / "accepts" |
+| `admin_on` | user or credential → host or service | "admin on" / "has admin" |
+| `belongs_to` | credential → user | "belongs to" / "has credential" |
+| `downloaded_from` | file → share, host, URL or service | "downloaded from" / "gave" |
+| `affects` | vulnerability → host, service, URL or domain | "affects" / "affected by" |
+| `related` | any two | "related to" |
+
+Each keeps where it came from (a tool's results on a card, or the person who noted it), when it was first and last seen, details (the protocol and port a login worked over) and a note.
+
+**From results**: nmap, NetExec, httpx and ffuf put services and URLs on hosts and domains resolving to them; a NetExec login records where the credential worked, whose it is and who is admin; files listed or downloaded from shares are on or downloaded from them; a vulnerability affects what it was found on (see the tables above).
+
+**By hand**: in an asset's dialog, **Relationships** → **Add**: pick how it relates ("works on", "accepts", "admin on"…, only the kinds that fit its type) and the other asset, with an optional note (how you know). The link-off button removes one; a tool that reports it again adds it back. Viewers can look but not change them.
+
+**The Relationships tab** lists every relationship between confirmed assets, newest first, with a chip per kind and its count, and a search box (asset names, the kind, notes, details). **Graph** shows the same as a graph: each asset a circle coloured by type, each relationship an arrow. Drag the background to move around, scroll to zoom, drag a circle to move it; click one to highlight what it's connected to and list it, double-click (or **Open**) to open it. An asset's dialog has **Graph** to show it there.
+
+Relationships between assets that are only suggested stay out of the list, the feed and triggers until both ends are confirmed.
 
 ## Scope
 
@@ -151,23 +185,25 @@ It is stored in the project's settings (`settings.scope`: `groups` and `exclude`
 
 ## Triggers
 
-A trigger runs a command or a playbook when an asset of some type is found or changes. Create one on the Triggers tab with **New trigger**:
+A trigger runs a command or a playbook when an asset of some type is found or changes, or gets a new relationship. Create one on the Triggers tab with **New trigger**:
 
 | Part | Choices |
 | --- | --- |
 | Name | e.g. "Sweep new hosts" |
-| When | an asset type, and **is found (new)**, **changes** or **is found or changes** |
+| When | an asset type, and **is found (new)**, **changes**, **is found or changes** or **gets a new relationship** (then the **Relationship**, e.g. "works on", and **With**, the other end's type) |
 | Only if (all of these) | conditions on the asset's fields: is, is not, contains, is set, is empty, >, <, ≥, ≤ |
 | Run | **A command** or **A playbook** from the library, with its arguments or inputs |
 | Guards | **Once per asset** (default on), **At most per hour** (default 20, up to 1000), **Enabled** |
 
 Argument values can use the asset: `{{ asset.ip }}`, `{{ asset.port }}`, `{{ asset.key }}`, `{{ asset.label }}` or any field. A value that is only the placeholder gets the field's raw value (a list stays a list); inside other text it is filled in as text, e.g. `http://{{ asset.host }}:{{ asset.port }}/`.
 
+A relationship trigger also has the asset at the other end, `{{ other.ip }}`, and the relationship's details, `{{ link.protocol }}`, `{{ link.port }}`, `{{ link.note }}`. For example, "when a credential works on a new host, list that host's shares": asset type Credentials, **gets a new relationship**, **works on**, with **Host**, running `netexec-shares` with `targets` = `{{ other.ip }}`. It fires once for each new host the credential works on (**Once per relationship**), and the scope is checked on the host.
+
 What happens when a trigger matches (`fire_triggers`, `run_fire`):
 
 - **Inside the scope**, it starts at once. A command becomes a new command card in the project's In Progress column (or To Do if there's none), titled "*trigger*: *asset*", tagged `trigger`, and is queued. A playbook starts a run, with the playbook's defaults for inputs you left empty.
 - **Outside the scope** (or with no scope), it waits. The project's people get a notification ("… wants to run on …"), chat channels with the `approval` event are alerted ([Alerts](Alerts)), it shows in Needs attention on Home and under **Waiting for approval** on the Triggers tab, with **Run** and **Skip**.
-- **Once per asset** skips assets the trigger already started, waits on or was skipped for.
+- **Once per asset** skips assets the trigger already started, waits on or was skipped for (for a relationship trigger, **Once per relationship**: the same pair).
 - Over the hourly limit, the match is recorded as limited and doesn't run.
 
 **Recent runs** on the Triggers tab lists each match with its state (started, waiting, failed, limited, skipped) and **Open card** or **Open run**. A trigger that fails to start (a missing command, bad arguments) records why.
