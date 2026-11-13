@@ -26,10 +26,22 @@ The console is a terminal (xterm.js) that shows the job's output live. It loads 
 
 - **stdout** is shown as is, **stderr** in red, and Castor's own lines (`system`: preparing a tool, the `$ command` line, `[castor] exit code 0`, `[castor] timed out after 600s`, `[castor] cancelled`) dimmed. ANSI colours from the tool come through.
 - The header shows the status, exit code, duration, "terminal" and its size for interactive jobs, and the job's error if it has one.
-- Buttons: **Cancel job** (while it runs), **Copy output (or the selection)** (without Castor's own lines and colour codes), **Download output** (`/api/jobs/{id}/output`, plain text) and **Expand output** (full window; Esc collapses it again).
+- Buttons: **Cancel job** (while it runs), **Snapshot** (a picture of the output, below), **Copy output (or the selection)** (without Castor's own lines and colour codes), **Download output** (`/api/jobs/{id}/output`, plain text) and **Expand output** (full window; Esc collapses it again).
 - It keeps 20,000 lines of scrollback.
 
 Secrets from variable sets are masked as `••••` in the log before it is stored or shown. See [Variables and the Vault](Variables-and-the-Vault).
+
+## Snapshots
+
+**Snapshot** (the camera in the console's header) makes a picture of a job's output for a report, like a code screenshot tool. Select lines in the console first to start with just those, or start with all of it. A preview shows the picture as it will be, with the output underneath to work on:
+
+- **Lines**: click a line number to start there, Shift-click to end there, Ctrl-click (Cmd-click) to highlight a line (a tinted band with a bar at its edge). **All of it** shows everything again.
+- **Hiding**: select text in the output and press **Hide selection**, or hide every match everywhere: **IP addresses**, **Email addresses**, **Hashes**, or any regular expression. Patterns cover the command line too. Hidden text isn't in the picture at all, only a bar where it was.
+- **Look**: a title, **Colours** (*Console*, dark; *Paper*, light, for print; or *Your Castor theme*, kept with the snapshot so it doesn't change with your theme later), **Frame** (a window, a title bar, or none), **Background** (gradient, solid or transparent), text size, padding, the column to wrap at, and **Picture size** (2× is sharp on screens; 3× for print). Switches show the command as a prompt line first, line numbers, and Castor's own lines.
+
+Then **Copy** (the PNG, to paste into a document), download a **PNG** or an **SVG**, or **Attach to card** (operators). An attached snapshot is an ordinary picture on the card (it can go in comments, notes and timeline exports), with a camera button that opens it again with everything as it was: **Save** changes it in place, so wherever it's shown shows the new picture, and **Attach as new** keeps both. Changing one is in the card's history.
+
+The picture comes from the job's stored output, replayed in the same terminal emulator as the console, so colours, progress bars and interactive programs look as they did there. It's drawn in your browser; nothing is sent anywhere until you attach it.
 
 ## Interactive terminals
 
