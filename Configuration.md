@@ -88,6 +88,17 @@ Per-channel alerts (Slack, email, generic webhooks with rules) are configured in
 
 Compose mounts the repository's folders read-only at `/commands`, `/tools` and `/playbooks`. A built-in whose file is removed is retired at the next start; cards that used it keep their command line. See [Commands](Commands), [Tools](Tools) and [Playbooks](Playbooks).
 
+### Plugins
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_PLUGIN_DIRECTORY_URL` | the castor-plugins `directory.json` on GitHub | Where the plugin directory is read from (https only). Empty turns off browsing and update checks; plugins still install from a `.zip`. See [Plugins](Plugins#browsing-the-directory). |
+| `CASTOR_GITHUB_API_URL` | `https://api.github.com` | The GitHub API releases are read from (a GitHub Enterprise server, say). |
+| `CASTOR_GITHUB_TOKEN` | empty | A GitHub token for reading releases, for a higher rate limit than anonymous requests get. It needs no scopes. |
+| `CASTOR_PLUGIN_UPDATE_INTERVAL` | `86400` (a day) | Seconds between update checks, at least 300. Admins can turn the checks off on Settings → Plugins. |
+| `CASTOR_PLUGINS_RESTRICTED` | `false` | Lock restricted mode on: unrestricted plugins can't be installed or run, and admins can't turn it off. |
+| `CASTOR_PLUGINS_SAFE_MODE` | `false` | Start with every plugin stopped, to recover from one that breaks Castor. |
+
 ## Instance settings (Settings → General)
 
 Admins change these in the UI. They apply to everyone on the instance, are stored in the database (`app_settings`), and take effect without a restart. A stored value that no longer fits its limits falls back to the default.

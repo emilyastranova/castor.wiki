@@ -1,10 +1,18 @@
 Plugins extend what Castor can do: bring another tool's results into a project, enrich what Castor found, add actions to projects, cards and assets. Anyone can write one; admins install them. Every plugin runs **sandboxed**: in its own process with no access to the server's files, network or programs, acting in Castor only as its own account, with the permissions an admin approved, in the projects the admin chose.
 
-This covers phases A to D of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, panels (a plugin's own pages in Castor), unrestricted plugins for the few that need the whole server, and new kinds of asset and relationship. A public directory comes later.
+This covers phases A to E of the [plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): actions (which can take a file), settings, storage, logs, events (being told when something happens), network access to the hosts a plugin names, panels (a plugin's own pages in Castor), unrestricted plugins for the few that need the whole server, new kinds of asset and relationship, the plugin directory with update checks, and packs (plugins that add commands, tools, parsers, playbooks or themes to the library).
+
+## Browsing the directory
+
+**Settings → Plugins → Browse** (admins only) lists the plugins in the [plugin directory](https://github.com/emilyastranova/castor-plugins): search them, filter by tag, and open one for its page: who publishes it, its newest release and release notes, what it asks for and its README. A publisher's name leads to everything they publish.
+
+Nobody reviews what's in the directory. It records who publishes each plugin (a publisher names the GitHub accounts its plugins live on) and where its releases are. **Install** (or **Update to …**) downloads the newest GitHub release, checks it against the SHA-256 published with it, and refuses it if its id, publisher or version isn't what the directory says. Then you get the same review as any other install, below.
+
+The directory is read from `CASTOR_PLUGIN_DIRECTORY_URL`; setting it empty turns browsing and update checks off (a server with no internet access, say). See [Configuration](Configuration#plugins). To list your own plugin, see the directory's [CONTRIBUTING](https://github.com/emilyastranova/castor-plugins/blob/main/CONTRIBUTING.md).
 
 ## Installing a plugin
 
-**Settings → Plugins → Install plugin** (admins only). Drop the plugin's `.zip` (or give an https link to it) and press **Check it**. Nothing of it runs yet; you see:
+**Settings → Plugins → Install from a file** (admins only). Drop the plugin's `.zip` (or give an https link to it) and press **Check it**. Installing from the directory skips this step. Nothing of it runs yet; you see:
 
 - what it is: name, version, publisher, licence, homepage, size;
 - **Sandboxed**, and what that means;
@@ -12,37 +20,39 @@ This covers phases A to D of the [plugin plan](https://github.com/emilyastranova
 - **It connects to**: the hosts it may reach (and nowhere else), with a reminder that it can send there whatever it can read in Castor;
 - **It's told when**: the events it gets ("a new asset is found");
 - **It adds**: its actions, and where they show (the Assets page, cards, assets);
-- anything this Castor can't run yet (a plugin asking for network access, say), in which case it can't be installed;
+- **It adds to the library**: a pack's commands, tools, parsers, playbooks, themes and variable kinds;
+- anything that stops it installing here: something this Castor can't do yet, a newer Castor than this one (the manifest's `castor:`), or a library item someone already has under the same id;
 - for an update, what it now asks for that you hadn't approved before, marked **New**.
 
-Choose its projects (every project, or some), fill in its settings, tick **I've read what it can do and allow it**, and **Install**. It starts straight away.
+Choose its projects (every project, or some), fill in its settings (a pack has neither: it has no code), tick **I've read what it can do and allow it**, and **Install**. It starts straight away.
 
-Castor's own plugins are in the repository's [`plugins/`](https://github.com/emilyastranova/castor/tree/main/plugins) folder:
+Castor's own plugins are in the directory, and their source is in the [castor-plugins](https://github.com/emilyastranova/castor-plugins) repository's `plugins/` folder:
 
 - **Nessus import**: a `.nessus` scan becomes hosts, services and vulnerabilities, each linked to what it affects. No network.
 - **Shodan enrichment**: when a public host in scope is found, it looks it up on Shodan (its only network: `api.shodan.io`) and records open ports, web servers, names and known CVEs; also **Look up on Shodan** on a host and **Look up every host on Shodan** on the Assets page. It needs your Shodan API key (a secret setting).
 - **BloodHound bridge**: **Import SharpHound data** (a SharpHound CE `.zip` or `.json`) on the Assets page records users, computers and domains, with sessions, admin rights, domain membership and trusts as relationships; an **Attack paths** tab on the Assets page shows everyone with a way to Domain Admins and their shortest path, and users and hosts get a **Path to Domain Admins** panel. No network.
 - **DOCX report**: **Write DOCX report** on a project or a card writes its findings (by severity, with what each affects), hosts and pinned notes as a Word document, attached to the card (or a new "Report" card). No network.
 - **Source Code Review**: adds **repositories**, **source files** and **symbols** (functions, classes, routes…) as kinds of asset, with *imports*, *defines*, *calls*, *passes data to*, *tests*, *serves* and *deployed to* as relationships, and lets a finding *affect* a file or symbol. **Import source code** (a `.zip`, `.tar.gz` or `.tar` of a repository) lists its files, works out what imports what in a dozen languages and marks entry points, routes, sign-in code, SQL, tests and configuration; the **Code map** tab on the Assets page shows each repository as a folder tree with every file's relationships and review state, and adds files, symbols and relationships by hand. No network.
+- **Mail DNS checks** (a pack, no code): adds a `dig` tool, a parser for TXT records, commands that read a domain's MX, SPF and DMARC records, and a **Mail DNS review** playbook that runs all three.
 - **Watch folder** (*unrestricted*): files dropped in a folder on the Castor server (`/data/inbox/<project code name>/`) become cards with the file attached, and a plugin that imports that kind of file (Nessus, SharpHound) runs on them.
 
-Pack one with:
+To build one yourself, in a castor-plugins checkout:
 
 ```bash
-python3 plugins/pack.py plugins/nessus-import
+python3 scripts/pack.py plugins/nessus-import
 ```
 
-and install `plugins/dist/nessus-import-1.0.0.zip`.
+and install `dist/nessus-import-1.0.0.zip` from the file.
 
 ## Managing plugins
 
-Each plugin on **Settings → Plugins** shows its version, status (**Running**, **Stopped**, **Crashed** or **Won't start**, with why), the projects it's in, what it can do and what it adds.
+Each plugin on **Settings → Plugins** shows its version, status (**Running**, **Stopped**, **Crashed** or **Won't start**, with why; a pack is **Library only**), the projects it's in, what it can do and what it adds.
 
 - **On/off**: a plugin that's off doesn't run and its actions aren't offered.
 - **Settings, runs and log**: change its settings (secret ones are stored in the vault and never shown again; typing replaces one) and projects (saving restarts it); see who ran its actions and how they went; read its log (what it logged, and anything it printed).
 - **Start again**: after a crash. A plugin that crashes three times in a minute isn't started by itself again until an admin does this.
 - **Remove**: stops it and removes its files, settings, storage, runs and log. What it recorded in projects (assets, relationships) stays, still saying it came from the plugin.
-- **Updating**: install the newer `.zip`; Castor recognises the plugin by its id, keeps its settings and projects, and asks you to approve anything new it wants.
+- **Updating**: Castor checks the directory for newer releases once a day (the **Daily** switch, or **Check now**, on Settings → Plugins). A plugin with one shows a banner, and admins get a notification; **Review the update** shows what changed and what it now asks for. Nothing updates by itself. You can also install a newer `.zip` from a file: Castor recognises the plugin by its id, keeps its settings and projects, and asks you to approve anything new it wants.
 
 Installs, updates, changes and removals are in **Settings → Activity log**.
 
@@ -114,9 +124,15 @@ Castor runs each plugin with [Deno](https://deno.com) and none of Deno's permiss
 
 Its account is named after it (`plugin-<id>`); it doesn't appear among people, can't sign in, and what it records says it came from the plugin.
 
+## Packs: adding to the library
+
+A plugin can bring library content: put YAML files in `library/<kind>/` (`commands`, `tools`, `parsers`, `playbooks`, `themes`, `variable_kinds`), in the same formats as the library's own, and list the kinds in the manifest's `contents:`. A plugin can be only that, with no code (no `main:` and no `main.ts`); actions and events need code.
+
+What a pack adds shows in the library as **from <plugin>**, read-only like built-ins. An update replaces its items and retires the ones it no longer ships; removing the plugin retires them all. Cards keep their command lines either way, and a tool, parser or variable kind that something of yours still uses stays as your own. An item id someone already has stops the install. `plugins/mail-dns-checks` in castor-plugins is a worked example.
+
 ## Writing a plugin
 
-A plugin is a folder with `castor-plugin.yaml` and its TypeScript (or JavaScript), zipped. Start from `plugins/nessus-import`.
+A plugin is a folder with `castor-plugin.yaml` and its TypeScript (or JavaScript), zipped. Start from `plugins/nessus-import` in [castor-plugins](https://github.com/emilyastranova/castor-plugins).
 
 ```yaml
 id: hello-assets              # lowercase letters, digits and dashes
@@ -125,7 +141,8 @@ version: 1.0.0                # semver
 publisher: you
 description: Adds a host, to show how.
 license: MIT
-main: main.ts
+main: main.ts                 # optional: main.ts is used if it's there; none for a pack
+castor: ">=0.1"               # optional: the Castor versions it works with
 icon: icon.svg                # optional: SVG, PNG or WebP, square, up to 256 KB
 permissions: [projects:read, assets:write]   # Castor API scopes (not admin)
 # network: [api.example.com]               # hosts it may reach; plain fetch() works for these only
@@ -174,7 +191,7 @@ What `ctx` offers:
 | `ctx.ui.on(name, handler, {readOnly})` | Answers its panels' `Castor.call(name, args)`. The handler gets `call`: `name`, `args`, `panel`, `user` (with `can_write`), `project`, `task`, `asset`, `settings`; what it returns goes back to the panel. Viewers reach only handlers marked `readOnly: true` |
 | `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `settings`, `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
 
-To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as `plugins/nessus-import/deno.json` does; Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with `python3 plugins/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
+To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as castor-plugins' `plugins/nessus-import/deno.json` does (from GitHub); Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with castor-plugins' `python3 scripts/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
 
 ### Events
 
@@ -224,7 +241,7 @@ link_kinds:
     pairs: [[vulnerability, source_file]]
 ```
 
-Names are unique across plugins (installing one whose names another plugin already adds is refused). If the plugin is removed, its assets stay in their projects as a plain type until a plugin adds the type again. `plugins/source-code-review/` is a worked example.
+Names are unique across plugins (installing one whose names another plugin already adds is refused). If the plugin is removed, its assets stay in their projects as a plain type until a plugin adds the type again. castor-plugins' `plugins/source-code-review/` is a worked example.
 
 ### Panels
 
@@ -239,16 +256,17 @@ Castor.notify("Saved");
 Castor.onTheme((theme) => redraw());  // the theme changed
 ```
 
-The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab fills the page). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. `plugins/bloodhound/ui/` is a worked example.
+The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab fills the page). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. castor-plugins' `plugins/bloodhound/ui/` is a worked example.
 
 **Page scripts** (unrestricted plugins only): `ui: [{ id: badge, slot: page.script, title: Badge, path: ui/badge.js }]` loads `badge.js` into Castor's own page for people in the plugin's projects. It gets `window.castorPage` (`user`, `notify(text)`, `goto(path)`, `onNavigate(fn)`, `onEvent(fn)`) and can `fetch` Castor's API as the person looking.
 
 **The icon** shows in the install review, on Settings → Plugins and Your plugin settings, and while its actions run, on a white tile so brand colours read in every theme. An SVG icon may only draw: one with scripts, event attributes (`onload=`), `foreignObject`, entities or links to anything but `#…` or a `data:image/…` is refused. If it's someone's logo, say where it came from and under what licence (the official plugins keep that in `ICON-CREDITS.md`).
 
-A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`, `contents`).
+A manifest Castor doesn't understand is refused with the reason; so is a plugin asking for something this version can't do yet (`hooks`).
 
 ## See also
 
+- [castor-plugins](https://github.com/emilyastranova/castor-plugins): the directory and the official plugins' source
 - [The plugin plan](https://github.com/emilyastranova/castor/blob/main/docs/PLUGINS.md): what's coming, and why it's built this way
 - [Assets](Assets) and its relationships, which most plugins write to
 - [API and Tokens](API-and-Tokens): the scopes a plugin asks for
