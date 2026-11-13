@@ -12,6 +12,7 @@
 - [Projects and Boards](Projects-and-Boards)
 - [Cards](Cards)
 - [Jobs and Output](Jobs-and-Output)
+- [Snapshots](Snapshots)
 - [People and Notifications](People-and-Notifications)
 - [Assets](Assets)
 - [Search and Shortcuts](Search-and-Shortcuts)
