@@ -46,6 +46,7 @@ architecture and the playbook authoring spec.
 - [Jobs and Output](Jobs-and-Output): the console, interactive terminals, artifacts, results
 - [People and Notifications](People-and-Notifications): roles, mentions, the inbox
 - [Assets](Assets): what your tools found, merged per host, service and URL; triggers
+- [Files](Files): every file and screenshot of a project, filtered, previewed and zipped
 - [Search and Shortcuts](Search-and-Shortcuts): Ctrl/Cmd+K and the keyboard
 - [Using Castor on a Phone](Using-Castor-on-a-Phone)
 

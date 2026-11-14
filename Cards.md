@@ -142,7 +142,7 @@ A notification about a comment opens the card on it (`?comment=<id>`) and flashe
 
 ## Attachments
 
-**Upload** adds files; you can also paste a screenshot anywhere in the card. Images show as a grid (click to view full size, arrow keys between them), other files as a list with size and age. Artifacts a job uploaded are attachments too (and appear under "Files from this run" on the Output tab). Deleting asks first, and warns when a comment embeds that image.
+**Upload** adds files; you can also paste a screenshot anywhere in the card. Images show as a grid (click to view full size, arrow keys between them), other files as a list with size and age. Artifacts a job uploaded are attachments too (and appear under "Files from this run" on the Output tab). Deleting asks first, and warns when a comment embeds that image. **In the project's Files** opens every file of the project, filtered to this card (see [Files](Files)).
 
 ## Custom fields
 

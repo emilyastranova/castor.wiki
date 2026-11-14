@@ -15,6 +15,7 @@
 - [Snapshots](Snapshots)
 - [People and Notifications](People-and-Notifications)
 - [Assets](Assets)
+- [Files](Files)
 - [Search and Shortcuts](Search-and-Shortcuts)
 - [On a Phone](Using-Castor-on-a-Phone)
 - [Themes](Themes)
