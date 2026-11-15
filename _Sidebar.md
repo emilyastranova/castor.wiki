@@ -23,6 +23,7 @@
 **Library**
 - [Commands](Commands)
 - [HTTP Actions](HTTP-Actions)
+- [MCP Actions](MCP-Actions)
 - [Tools](Tools)
 - [Parsers](Parsers)
 - [Variables and the Vault](Variables-and-the-Vault)

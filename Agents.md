@@ -179,6 +179,10 @@ A job without an image (and without a tool) runs as `/bin/sh -c <command>` in th
 
 Host jobs run as the user the agent runs as, with that user's access. Run the agent under an account with only the rights its jobs need.
 
+## MCP servers on agents
+
+An [MCP server](MCP-Actions) that speaks stdio runs on an agent, never on the Castor server: when a card calls one of its tools, the server picks an agent that matches the server's **Agent** choice and can run it (a container runtime for an image or tool, `--allow-host` for a host command), and asks it to start the program (`mcp.start`). The agent relays JSON-RPC between the server and the program's stdin and stdout, keeps it running between calls, and stops it after its idle time. Its secrets come as environment variables, passed to a container by name. Agents from Castor 1.3 on can do this (they say so as `mcp_stdio`); there's no flag to turn it off, since it only ever runs what an admin set up in Settings → MCP servers.
+
 ## Job directories
 
 Each job gets `<workdir>/<job id>/`. With no `--workdir` that's `castor-agent/` under the system temp directory. The directory is mounted at `/work` in a container job, and is the working directory of a host job. Either way the job finds it as `$CASTOR_WORK`, which is what `{{ work }}` in a command becomes (see [Commands](Commands#the-work-directory)).

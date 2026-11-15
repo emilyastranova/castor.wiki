@@ -1,4 +1,4 @@
-Castor has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so AI assistants such as Claude Code, Claude Desktop, VS Code or Gemini CLI can use it directly: read boards, create and move cards, run commands and playbooks, read results, decide paused steps and write parsers. Use it when you want an assistant to drive or summarise your work in Castor.
+Castor has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so AI assistants such as Claude Code, Claude Desktop, VS Code or Gemini CLI can use it directly: read boards, create and move cards, run commands and playbooks, read results, decide paused steps and write parsers. Use it when you want an assistant to drive or summarise your work in Castor. (For the other direction, cards calling tools on other MCP servers, see [MCP Actions](MCP-Actions).)
 
 ## How it works
 
