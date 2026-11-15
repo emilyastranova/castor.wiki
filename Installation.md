@@ -13,8 +13,20 @@ Agents (the processes that actually run jobs) are covered on their own page: [Ag
 git clone https://github.com/emilyastranova/castor.git
 cd castor
 cp .env.example .env      # then edit the secrets
-docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
+
+This runs the published images from Docker Hub, built for amd64 and arm64 by every release:
+- [`emilyastranova/castor`](https://hub.docker.com/r/emilyastranova/castor): the server, with the built-in library of commands, tools, playbooks and themes;
+- [`emilyastranova/castor-web`](https://hub.docker.com/r/emilyastranova/castor-web): the web interface;
+- [`emilyastranova/castor-agent`](https://hub.docker.com/r/emilyastranova/castor-agent): the agent, used with `--profile agent`.
+
+`CASTOR_VERSION` in `.env` picks which images to run:
+- `latest` (the default) is the newest release;
+- a version such as `1.0.0`, or `1.0` for the newest 1.0.x, pins one;
+- `edge` follows the main branch.
+
+To build the images from your checkout instead, use `docker compose up -d --build`. [Releases](https://github.com/emilyastranova/castor/releases) lists each version and what changed.
 
 Open <http://localhost:8080> and sign in with the admin username and password from `.env`.
 
@@ -26,6 +38,7 @@ Compose refuses to start until `CASTOR_SECRET_KEY` and `CASTOR_AGENT_SECRET` are
 
 | Variable | Default in compose | Used for |
 | --- | --- | --- |
+| `CASTOR_VERSION` | `latest` | Which published images `docker compose pull` gets: a release (`1.0.0`, `1.0`), `latest` or `edge`. |
 | `CASTOR_SECRET_KEY` | required | Signs login sessions. Any long random string. |
 | `CASTOR_AGENT_SECRET` | required | The shared secret agents may connect with (see [Agents](Agents#authentication-tokens-and-the-shared-secret)). |
 | `CASTOR_ALLOW_SHARED_AGENT_SECRET` | `true` | Set to `false` once every agent has its own token. |
@@ -105,14 +118,17 @@ The server brings the database schema up to date every time it starts (`CASTOR_A
 
 ## Upgrading
 
-Back up the database, then pull and rebuild:
+Back up the database, then get the new images:
 
 ```bash
 # Compose (Postgres)
 docker compose exec -T db pg_dump -U castor castor > castor-$(date +%F).sql
-git pull && docker compose up -d --build        # add --profile agent if you use it
+git pull && docker compose pull && docker compose up -d   # add --profile agent if you use it
+# building from source instead: git pull && docker compose up -d --build
 # to restore: docker compose exec -T db psql -U castor castor < castor-YYYY-MM-DD.sql
 ```
+
+`git pull` keeps `compose.yaml` and the built-in library folders up to date. With `CASTOR_VERSION` pinned, change it to the new version before pulling. `GET /api/health` reports the version that's running. Migrations run on startup (above).
 
 The database is not everything. The `serverdata` volume (`/data` in the server container) holds:
 
