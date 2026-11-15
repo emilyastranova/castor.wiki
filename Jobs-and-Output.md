@@ -13,6 +13,7 @@ A job is created when a command card enters the active column, when you press **
 | `failed` | Non-zero exit code, a timeout, or an error (for example variables that couldn't be resolved, a tool that couldn't be prepared). |
 | `cancelled` | Someone cancelled it. |
 | `lost` | The agent disconnected while the job was in flight. |
+| `approval` | Waiting for a person to approve it ([Asking before each run](Cards#asking-before-each-run)): approved, it's `queued`; rejected, `cancelled` with the reason. |
 | `waiting` | An [HTTP action](HTTP-Actions) waiting for a rate limit or the API's `Retry-After`, until the time it shows. It holds no slot; Cancel ends it. |
 
 [HTTP actions](HTTP-Actions) aren't sent to an agent: the Castor server runs them, and their output shows the request and response.

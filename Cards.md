@@ -126,6 +126,17 @@ If the command has variable slots (credentials, keys...), a variable picker belo
 
 What happens next is on [Jobs and Output](Jobs-and-Output).
 
+### Asking before each run
+
+Some runs change things outside Castor: posting to a customer's chat, opening tickets in their tracker, emailing someone. A definition that says `confirm: true` (see [Commands](Commands)), or a card with **Ask before each run** turned on, makes every run wait for a person first:
+
+- The run shows **Needs approval** on the card, and Home lists it under needs-attention. People on the project are notified, and so are [alert channels](Alerts) that take approvals.
+- On the card, someone who can change the project reads what will run and presses **Approve and run** (it's queued as usual) or **Reject** with a reason (it's cancelled, and the reason shows on the run). Assistants can do the same with `approve_job` and `reject_job` ([MCP Server](MCP-Server)).
+- A run on several agents at once is approved or rejected as a whole. In a [playbook](Playbooks), the step waits; rejected, it ends cancelled.
+- **Settings → General → Approvals** can require someone other than whoever started the run.
+
+A card can't stop asking when its definition asks; turning **Ask before each run** off only stops the card's own asking.
+
 ## Comments
 
 The Comments tab has an editor at the top and the thread below it, newest first.

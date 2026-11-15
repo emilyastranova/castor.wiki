@@ -74,6 +74,8 @@ outputs:
 | `vars` | no | `[]` | Variable slots: credentials, keys and other values from [Variables](Variables-and-the-Vault) (below). |
 | `command` | yes | | The shell template. `{{ arg }}` and `{{ slot.field }}` placeholders are filled in. Multi-line scripts work (`command: |`). |
 | `outputs` | no | `[]` | Files and stdout to collect and parse (below). |
+| `confirm` | no | `false` | A person approves each run before it starts ([Asking before each run](Cards#asking-before-each-run)), for commands and actions that change things outside Castor. |
+| `kind` | no | `command` | `http` for an [HTTP action](HTTP-Actions), `mcp` for an [MCP action](MCP-Actions); `plugin` is written by plugins ([Plugins](Plugins#library-actions-on-cards-and-in-playbooks)). |
 
 There is no timeout key: a card sets its own **Timeout (s)** in the card dialog.
 

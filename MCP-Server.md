@@ -30,6 +30,8 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `get_job_output` | A job's output as plain text (the end, if long) | `GET /api/jobs/{job_id}/output` | `jobs:read` |
 | `get_job_results` | A job's parsed results (hosts, services, URLs…) | `GET /api/jobs/{job_id}/outputs` | `jobs:read` |
 | `cancel_job` | Cancel a queued or running job | `POST /api/jobs/{job_id}/cancel` | `jobs:write` |
+| `approve_job` | Let a run that [needs approval](Cards#asking-before-each-run) go; only what a person asked for | `POST /api/jobs/{job_id}/approve` | `jobs:write` |
+| `reject_job` | Don't let it run: it's cancelled, with the `reason` | `POST /api/jobs/{job_id}/reject` | `jobs:write` |
 | `list_commands` | The command library | `GET /api/commands` | `library:read` |
 | `get_command` | One command with its arguments and outputs | `GET /api/commands/{command_id}` | `library:read` |
 | `list_playbooks` | The playbook library: ids, inputs and steps | `GET /api/playbooks` | `library:read` |
@@ -73,6 +75,7 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 | Assets | `list_asset_types`, `get_asset`, `add_asset`, `update_asset`, `delete_asset`, `import_assets`, `collect_assets`, `confirm_asset`, `dismiss_asset`, `decide_suggested_assets`, `sort_suggested_assets`, `merge_asset`, `list_link_kinds`, `list_asset_links`, `link_assets`, `update_asset_link`, `unlink_assets`, `add_to_scope`, `get_scope`, `set_scope`, `bulk_assets`, `list_asset_triggers`, `create_asset_trigger`, `update_asset_trigger`, `delete_asset_trigger`, `list_trigger_fires`, `approve_trigger_fire`, `skip_trigger_fire` |
 | Library | `create_command`, `update_command`, `delete_command`, `render_command`, `command_usage`, `list_tools`, `get_tool`, `create_tool`, `update_tool`, `delete_tool`, `check_tool`, `prepare_tool`, `get_playbook`, `create_playbook`, `update_playbook`, `delete_playbook`, `check_playbook`, `playbook_to_yaml`, `get_parser`, `update_parser`, `delete_parser`, `test_parser`, `parser_reference` |
 | Plugins | `list_plugin_actions`, `run_plugin_action` (a file as base64), `get_plugin_run`, `list_plugin_runs`, `list_plugins`, `browse_plugin_directory`, `get_directory_plugin`, `get_plugin_publisher`, `check_plugin_updates` (admins) ([Plugins](Plugins)) |
+| MCP servers | `list_mcp_servers`, `get_mcp_server`, `draft_mcp_action` (a kind: mcp definition from one of a server's tools); `add_mcp_server`, `update_mcp_server`, `check_mcp_server`, `remove_mcp_server` (admins) ([MCP Actions](MCP-Actions)) |
 | Themes | `list_themes`, `check_theme`, `create_theme`, `update_theme`, `delete_theme` (changing one needs an admin) |
 | Playbook runs | `list_runs`, `cancel_run`, `ai_suggest_step`, `ai_apply_step` |
 | Variables | `list_variable_kinds`, `create_variable_kind`, `update_variable_kind`, `delete_variable_kind`, `list_variable_sets`, `get_variable_set`, `create_variable_set`, `update_variable_set`, `delete_variable_set`, `upload_variable_file`, `delete_variable_file` |
