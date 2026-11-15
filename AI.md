@@ -47,6 +47,8 @@ A step with `on_failure: ai` pauses when it fails (or its `expect` doesn't hold)
 
 It acts by itself only when the step's `ai` settings allow it: the action is in `allow` (default `retry` and `skip`), its confidence is at least `confidence` (default 0.7), it hasn't used up `max_retries` (default 2), and, for a retry that changes the command, `edit_command` is on. Otherwise the step waits for a person, with the suggestion and the reason it didn't act shown. Decisions it makes are recorded as made by "AI (provider / model)". See [Playbooks](Playbooks#decisions).
 
+For a step that runs an [HTTP action](HTTP-Actions#letting-the-ai-recover-playbooks), the AI first gets to recover the requests inside the job (wait, smaller pieces, slower, skip a batch) before the step pauses; if it leaves it to a person there, it isn't asked again on the paused step.
+
 **Edited commands need a person by default.** `edit_command` is `false` unless the playbook says otherwise, because the output the model reads can come from the systems under test and could try to talk it into running something else.
 
 ### Ask AI on a decision

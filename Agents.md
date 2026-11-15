@@ -47,6 +47,7 @@ Every flag can also come from an environment variable, which is handy in contain
 | `--name` | `CASTOR_AGENT_NAME` | the host name | Name shown in the UI. |
 | `--runtime` | `CASTOR_AGENT_RUNTIME` | `auto` | Container runtime: `auto`, `podman`, `docker` or `host`. `auto` uses podman if it's on the `PATH`, else docker. `host` means no container runtime. |
 | `--allow-host` / `--no-allow-host` | `CASTOR_AGENT_ALLOW_HOST` | on (`true`) | Whether jobs without an image may run in the agent's host shell. |
+| `--no-http` | `CASTOR_AGENT_HTTP` | on (`true`) | Off: refuse to send [HTTP actions](HTTP-Actions#sent-from-an-agents-network)' requests from this machine's network. On, the agent makes single requests the server asks for (its own proxy settings apply). |
 | `--allow-host-install` | `CASTOR_AGENT_ALLOW_HOST_INSTALL` | off (`false`) | Let tools with a host install command install themselves on this machine when missing. |
 | `--default-image` | `CASTOR_AGENT_DEFAULT_IMAGE` | `docker.io/library/alpine:latest` | Image for a job that needs a container but names none. |
 | `--tags` | `CASTOR_AGENT_TAGS` | empty | Comma-separated tags cards can target. |

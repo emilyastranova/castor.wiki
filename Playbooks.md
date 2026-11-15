@@ -197,6 +197,7 @@ The `ai` block on a step (all optional):
 | `confidence` | `0.7` | Below this, it asks a person |
 | `max_retries` | `2` | AI retries of this step per run (0 to 10) |
 | `instructions` | `""` | Guidance for the model, up to 2000 characters |
+| `max_wait_s` | `900` | [HTTP actions](HTTP-Actions#letting-the-ai-recover-playbooks): the longest it may choose to wait in one go |
 
 `edit_command` is off by default on purpose: the output the model reads can come from the systems you're testing, and could try to talk it into running something else.
 

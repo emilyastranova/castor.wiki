@@ -62,7 +62,7 @@ Variable fields (`{{ jira.token }}`) are filled in only as the request is sent, 
 
 ## On the card
 
-The card shows **Will send from the Castor server** with the request as it will go: method, address, headers (Authorization as `••••`) and body, with variables still as written. In place of the agent and image there's **Sent by the Castor server** and an optional **Rate limit**. An HTTP action's card can't be detached from its definition or have its request edited by hand: change the definition in the Library (duplicate a built-in to edit it). If the definition is deleted, its cards become manual cards.
+The card shows **Will send from the Castor server** with the request as it will go: method, address, headers (Authorization as `••••`) and body, with variables still as written. In place of the agent and image there's **Sent from** (below) and an optional **Rate limit**. An HTTP action's card can't be detached from its definition or have its request edited by hand: change the definition in the Library (duplicate a built-in to edit it). If the definition is deleted, its cards become manual cards.
 
 The run's output reads like `curl -v`:
 
@@ -99,6 +99,17 @@ Paging stops at an empty page, a missing next cursor or link, a short page, or t
 
 `batch: {arg: hosts, size: 100}` sends one request per 100 values of the list argument `hosts` and joins the answers the same way.
 
+## Sent from an agent's network
+
+**Sent from** on the card says where the requests go out from:
+
+- **The Castor server** (the default): from the server's own network, under the address rules below.
+- **An agent, or any agent with a tag**: from that agent's network, for an API that's only reachable inside a lab or a client's network.
+
+Either way the server runs the job: paging, retries, rate limits and progress are decided there, and the agent only sends each request and hands back the answer. The run's output says which agent it went through. If that agent disconnects mid-run, the job waits and carries on through one that's connected.
+
+Agents send requests unless they're started with `--no-http` ([Agents](Agents)); SSH hosts and agents from before 1.2 don't, and aren't offered. The address rules below don't apply to requests an agent sends (that's its own network), but the list of allowed hosts does. In a playbook, HTTP steps are sent from the server whatever agent the run uses.
+
 ## When the API pushes back
 
 - **429 or 503 with `Retry-After`**: Castor waits as told, and pauses every other request made with the same variable set meanwhile.
@@ -107,6 +118,20 @@ Paging stops at an empty page, a missing next cursor or link, a short page, or t
 - **Not the status in `expect`**: fails, saying what came back (`status 200, expected 201: …`).
 
 Progress is saved after every page and batch, so a retry carries on where it stopped, not from page 1. A wait longer than 30 seconds turns the job **Waiting**: it shows when it will carry on, gives its slot back meanwhile, and **Cancel** ends it. A wait past the card's timeout fails the job instead. If the server restarts mid-run, the job carries on from its last page.
+
+### Letting the AI recover (playbooks)
+
+A playbook step with `on_failure: ai` gets one more chance when these rules run out: the AI ([AI](AI)) reads what went wrong (the status, rate-limit headers, the start of the answer, how far the run got; never a secret) and picks one move, carried out in the same job so nothing done is lost:
+
+| Move | What happens |
+| --- | --- |
+| **wait** | Waits that long (at most the step's `ai.max_wait_s`, 15 minutes by default), then carries on |
+| **smaller** | Carries on with fewer values per batch, or fewer records per page |
+| **slower** | Sets a lower rate limit on the step's card and carries on |
+| **skip batch** | Leaves out the batch that keeps failing (its values are recorded) and carries on with the rest |
+| **ask** / **fail** | Stops; the step waits for a person |
+
+It can't change the address, the method or the body. Wait, smaller and slower count as `retry` in the step's `ai.allow`, skip batch as `skip`; below `ai.confidence` it asks instead, and `ai.max_retries` caps the moves. Each move is in the log, and the card shows "The AI stepped in …" and how many values were skipped. See [Playbooks](Playbooks#decisions).
 
 ## Rate limits
 
