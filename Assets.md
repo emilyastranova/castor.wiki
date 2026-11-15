@@ -210,7 +210,7 @@ A relationship trigger also has the asset at the other end, `{{ other.ip }}`, an
 What happens when a trigger matches (`fire_triggers`, `run_fire`):
 
 - **Inside the scope**, it starts at once. A command becomes a new command card in the project's In Progress column (or To Do if there's none), titled "*trigger*: *asset*", tagged `trigger`, and is queued. A playbook starts a run, with the playbook's defaults for inputs you left empty.
-- **Outside the scope** (or with no scope), it waits. The project's people get a notification ("… wants to run on …"), chat channels with the `approval` event are alerted ([Alerts](Alerts)), it shows in Needs attention on Home and under **Waiting for approval** on the Triggers tab, with **Run** and **Skip**.
+- **Outside the scope** (or with no scope), it waits. The project's people (or only the trigger's or project's approver groups, when it has them: see [Groups](People-and-Notifications#groups)) get a notification ("… wants to run on …"), chat channels with the `approval` event are alerted ([Alerts](Alerts)), it shows in Needs attention on Home and under **Waiting for approval** on the Triggers tab, with **Run** and **Skip**.
 - **Once per asset** skips assets the trigger already started, waits on or was skipped for (for a relationship trigger, **Once per relationship**: the same pair).
 - Over the hourly limit, the match is recorded as limited and doesn't run.
 

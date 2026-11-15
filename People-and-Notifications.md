@@ -67,7 +67,12 @@ Admins put people in groups in **Settings → Groups**: a team, a client's teste
 - **Assigning a group:** a card's **Assignees** menu lists groups under the people. A card assigned to a group is everyone's in it who can see the project: it counts on their Home, matches the board's **Assigned to me** filter and `is:mine` in search, and they're told when a job on it waits for input. Assigning a group notifies those people ("*Name* assigned @group (you're in it)"), except you and anyone already assigned by name. Who's in the group is read at the time, so someone added later has the card too.
 - **Following a sign-on group:** give a group a **Sign-on group** (a group name at your [single sign-on](Single-Sign-On) provider). Each time someone signs in through single sign-on, they're added to the group if the provider lists them in that group, and removed if it doesn't. This only happens when the provider sends groups at all. Groups without a sign-on group are managed by hand only.
 
-Exporting a project carries the handles of the groups it's shared with or whose cards it assigns to. Importing it shares it with, and assigns cards to, the importing instance's groups that have the same handles, if there are any.
+- **Approving:** a project's **Approvers** (Edit project), a card's **Who approves its runs** and an asset trigger's **Who approves what waits** leave approvals to groups. Runs that ask before they start ([Cards](Cards#asking-before-each-run)) and triggers waiting outside the scope ([Assets](Assets)) are then approved, rejected or skipped only by people in those groups and by admins, and only they are notified (if the groups have nobody in them, everyone on the project is, so nothing waits unseen). A card's or trigger's own groups win over the project's. Only someone who may approve under the current groups, or an admin, can change them. With no approver groups, anyone who can change the project approves, as before.
+- **Telling a group when a card finishes:** a card's **Groups told** (under **When it finishes**, next to **Notify me**) notifies everyone in the group who can see the project when its run ends, its playbook run ends, or (a manual card) it reaches Done. Over MCP: `set_card_alerts` with `groups`.
+
+Everyone who sees a project through a group gets its notifications, the same as its members.
+
+Exporting a project carries the handles of every group it names: the groups it's shared with, cards' assignees and approvers, groups told, and triggers' and the project's approvers. Importing it maps them onto the importing instance's groups that have the same handles, if there are any.
 
 ## Mentions and assignments
 

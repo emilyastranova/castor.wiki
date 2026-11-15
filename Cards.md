@@ -134,6 +134,7 @@ Some runs change things outside Castor: posting to a customer's chat, opening ti
 - On the card, someone who can change the project reads what will run and presses **Approve and run** (it's queued as usual) or **Reject** with a reason (it's cancelled, and the reason shows on the run). Assistants can do the same with `approve_job` and `reject_job` ([MCP Server](MCP-Server)).
 - A run on several agents at once is approved or rejected as a whole. In a [playbook](Playbooks), the step waits; rejected, it ends cancelled.
 - **Settings → General → Approvals** can require someone other than whoever started the run.
+- **Who approves:** the project's **Approvers** (Edit project) or the card's own **Who approves its runs** (in the side panel of a card that asks) can leave it to groups. Then only people in those groups, and admins, can approve or reject its runs, and only they are asked; anyone else gets "only @group (or an admin) can…". The card's groups win over the project's. Changing who approves needs someone who may approve now. See [Groups](People-and-Notifications#groups).
 
 A card can't stop asking when its definition asks; turning **Ask before each run** off only stops the card's own asking.
 
@@ -201,7 +202,7 @@ A card can wait on other cards of the same project: the design before the build,
 
 **When it finishes** in the side column:
 
-- **Notify me**: an in-app (and desktop, if allowed) notification when the card finishes: its run ends, its playbook run ends, or (a manual card) it's moved to Done. You aren't notified about what you finished yourself. The panel says how many others will be notified.
+- **Notify me**: an in-app (and desktop, if allowed) notification when the card finishes: its run ends, its playbook run ends, or (a manual card) it's moved to Done. You aren't notified about what you finished yourself. The panel says how many others will be notified. **Groups told** does the same for everyone in the groups you choose who can see the project.
 - **Chat alerts**: send the card's result to chat channels (Slack, Google Chat, ntfy...). See [Alerts](Alerts).
 
 ## Duplicating a card
