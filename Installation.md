@@ -177,7 +177,7 @@ cp .env.example .env      # then edit the secrets
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 ```
 
-Put `COMPOSE_FILE=compose.yaml:compose.dev.yaml` in `.env` to make plain `docker compose` commands use both files. The images are tagged `castor/server:dev`, `castor/web:dev` and `castor/agent:dev`, so they never stand in for the published ones. To make a release, see `scripts/release.sh` in the repository.
+Put `COMPOSE_FILE=compose.yaml:compose.dev.yaml` in `.env` to make plain `docker compose` commands use both files. The order matters: `compose.yaml` first. `compose.dev.yaml` on its own is refused ("depends on undefined service db"), since it only adds to `compose.yaml`. The UI is on port 8080 either way: the web container's port 3000 is only inside the stack, behind the proxy. The images are tagged `castor/server:dev`, `castor/web:dev` and `castor/agent:dev`, so they never stand in for the published ones. To make a release, see `scripts/release.sh` in the repository.
 
 ### Each part on its own
 

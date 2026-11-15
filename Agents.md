@@ -95,10 +95,13 @@ A job no agent matches stays **queued** and is retried on every pass; nothing fa
 
 ### Limiting an agent to projects
 
-By default an agent runs jobs from any project. To keep one to some projects (a box inside one client's network, say, or one that only some projects' targets should come from), an admin turns off **Runs jobs from any project** and ticks the projects:
+By default an agent runs jobs from any project. To keep one to some projects (a box inside one client's network, say, or one that only some projects' targets should come from), an admin chooses **Only some projects** under **Projects** and ticks them:
 
 - on an existing agent: **Edit agent** on its card;
-- on a new one: in **Enroll agent**, so the agent is limited from the moment it connects, before it can pick up other work. The agent that enrolls with the token gets the limit; you can change it later on the agent.
+- on a new one: in **Enroll agent**, so the agent is limited from the moment it connects, before it can pick up other work. The agent that enrolls with the token gets the limit; you can change it later on the agent;
+- on an SSH host: in **Add SSH host**, or by editing the host.
+
+With **Only some projects** chosen and none ticked, the agent runs nothing (the dialog says so in red).
 
 A limited agent:
 
@@ -107,7 +110,7 @@ A limited agent:
 - isn't counted in "agents online" on other projects' boards.
 - is only listed, for people who aren't admins, if it may work in one of their projects.
 
-Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent` and `create_agent_token` (a list limits the agent; null lets it run any project's jobs).
+Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent`, `create_agent_token`, `add_ssh_host` and `update_ssh_host` (a list limits the agent; null lets it run any project's jobs).
 
 ### Tags and choosing an agent
 

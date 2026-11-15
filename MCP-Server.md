@@ -53,7 +53,7 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `delete_agent_token` | Delete a revoked or unused token | `DELETE /api/agent-tokens/{token_id}` | `admin` |
 | `list_ssh_hosts` | SSH hosts: state, error, route, public key, host key fingerprints | `GET /api/ssh-hosts` | `admin` |
 | `add_ssh_host` | Add an SSH host, with a generated or pasted key | `POST /api/ssh-hosts` | `admin` |
-| `update_ssh_host` | Change some of an SSH host's settings | `PATCH /api/ssh-hosts/{host_id}` | `admin` |
+| `update_ssh_host` | Change some of an SSH host's settings (including `project_ids`) | `PATCH /api/ssh-hosts/{host_id}` | `admin` |
 | `reconnect_ssh_host` | Try to connect now | `POST /api/ssh-hosts/{host_id}/reconnect` | `admin` |
 | `accept_ssh_host_key` | Trust a changed host key (the host's or a jump host's) | `POST /api/ssh-hosts/{host_id}/accept-host-key` | `admin` |
 | `remove_ssh_host` | Disconnect and forget an SSH host | `DELETE /api/ssh-hosts/{host_id}` | `admin` |
