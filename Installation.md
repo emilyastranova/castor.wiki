@@ -130,7 +130,7 @@ docker compose pull && docker compose up -d   # add --profile agent if you use i
 # to restore: docker compose exec -T db psql -U castor castor < castor-YYYY-MM-DD.sql
 ```
 
-With `CASTOR_VERSION` pinned, change it to the new version before pulling. The built-in library comes with the server image, so there's nothing else to update. `compose.yaml` itself rarely changes: when a release needs a new one, its notes say so, and you download it again from that release (keep your `.env`). `GET /api/health` reports the version that's running. Migrations run on startup (above).
+With `CASTOR_VERSION` pinned, change it to the new version before pulling. The built-in library comes with the server image, so there's nothing else to update. `compose.yaml` itself rarely changes: when a release needs a new one, its notes say so, and you download it again from that release (keep your `.env`). The version that's running shows at the bottom of the account menu and of Settings (which links to its release notes), and `GET /api/health` reports it. If the web app and the server are on different versions (one upgraded, the other not yet), both are shown, with a warning in Settings. Migrations run on startup (above).
 
 The database is not everything. The `serverdata` volume (`/data` in the server container) holds:
 
