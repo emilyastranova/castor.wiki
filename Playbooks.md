@@ -39,8 +39,11 @@ Each run gets one card on the board, titled with the playbook's name. It sits in
 - any steps waiting for a decision, first;
 - the run state (Running, Succeeded, Failed, Cancelled, or **Needs you** when a step waits), "N of M steps done" and a progress bar;
 - the inputs the run was started with;
+- what changed since the playbook's previous run in the project (below);
 - the live graph, coloured by step status;
 - the list of steps. Clicking a command step opens its own card on top of the run card. A `for_each` step lists its per-item cards. A transform step expands in place to show what went in and what came out.
+
+Once a run has finished, a folded line under its progress says what changed since the playbook's previous run in the same project, for example "3 new · 1 gone since the run 2 days ago · in Scan ports". Open it to see the changes step by step, in the same form as a card's **Changes** view (see [Jobs and Output](Jobs-and-Output#what-changed-since-an-earlier-run)). The run is compared with the latest finished run of the playbook by default, and you can pick another. Steps only one of the runs had results for are marked as such. **Copy as Markdown** copies every step's changes. The API is `GET /api/playbook-runs/{id}/changes`, and the MCP tool is `run_changes`.
 
 **Open in Playbooks** shows the same run on the Playbooks page (**Runs & Visualizer** tab). **Cancel run** stops running steps and starts nothing else.
 

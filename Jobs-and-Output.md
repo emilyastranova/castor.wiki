@@ -97,6 +97,26 @@ status=200 title:login        URLs that answered 200 with "login" in the title
 - **Copy as CSV** copies what's shown (filtered and sorted). Cells that a spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`, a tab or CR) get a leading apostrophe ([csv.ts](https://github.com/emilyastranova/castor/blob/main/web/src/lib/csv.ts)): tool output carries untrusted strings such as PTR names and HTTP titles, and pasting them into Excel must not run anything.
 - **Copy the … list** copies the first column's values (or the column you sorted by, when it holds identifiers such as addresses, ports or URLs), one per line, without repeats: handy as the targets of the next command.
 
+## What changed since an earlier run
+
+Next to **Console** and **Results**, a run with results has **Changes**: what's new, gone and changed in them since an earlier run. It answers questions like which ports opened or closed since last week's scan, which hosts are new, or which findings went away.
+
+- **Compared with** is the run before it on the same card by default. If the card has none, Castor looks for an earlier run of the same playbook step, then of the same library command anywhere in the project, then of the same command line. So a fresh card, or the next run of a playbook, still compares with the last scan. Pick any other run from the list to compare with that one instead.
+- The top says it in a line ("2 new · 1 gone · 1 changed since the run 3 days ago"). **New**, **Gone** and **Changed** show only those.
+- Each output lists one line per record. A new one has a plus, a gone one is struck through, and a changed one shows what changed in it (`10.0.0.5:445/tcp`, state `open → filtered`). How many stayed the same is in the output's heading.
+- **Copy as Markdown** copies the changes for a report or a comment.
+
+Records are matched by what they are, not their position:
+- hosts by IP;
+- services by host, port and protocol;
+- SMB hosts by host and port;
+- URLs by the URL;
+- other tables by the first fields every record has and no two share, such as a finding's template and where it matched.
+
+Lists of plain values compare as sets. An output that couldn't be parsed in either run is shown as not compared, rather than as everything gone. The first run of something says there's nothing earlier to compare with.
+
+Linking to a card with `?view=changes` opens this view. Scripts and assistants can ask for the same with `GET /api/jobs/{id}/changes` (`?base=<job id>` to choose the other run) or the `job_changes` MCP tool.
+
 ## When a parser can't read the output
 
 A parse error never changes the job's status; it shows on that output. When the input was there but wasn't in the format the parser reads (as opposed to no file or empty output), the output gets a box: "This isn't in the format `parser` reads."
