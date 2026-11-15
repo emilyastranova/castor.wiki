@@ -93,8 +93,9 @@ Per-channel alerts (Slack, email, generic webhooks with rules) are configured in
 | `CASTOR_TOOLS_DIR` | `tools/` in the repository | Built-in tool definitions, synced at startup. |
 | `CASTOR_THEMES_DIR` | `themes/` in the repository | Built-in themes for the web UI, synced at startup ([Themes](Themes)). |
 | `CASTOR_PLAYBOOKS_DIR` | `playbooks/` in the repository | Built-in playbooks, synced at startup. |
+| `CASTOR_DOCS_DIR` | `docs/` in the repository | Where the server finds `PLAYBOOK_SPEC.md`, the playbook format the [AI](AI) reads when it writes or fixes a playbook. The server image carries it at `/app/library/docs`. |
 
-The server image carries the built-in library at `/app/library/` and points these there. Compose instead mounts the repository's folders read-only at `/commands`, `/tools`, `/playbooks` and `/themes`, so a checkout's own files win. A built-in whose file is removed is retired at the next start; cards that used it keep their command line. See [Commands](Commands), [Tools](Tools) and [Playbooks](Playbooks).
+The server image carries the built-in library at `/app/library/` and points these there. Compose instead mounts the repository's folders read-only at `/commands`, `/tools`, `/playbooks`, `/themes` and `/docs`, so a checkout's own files win. A built-in whose file is removed is retired at the next start; cards that used it keep their command line. See [Commands](Commands), [Tools](Tools) and [Playbooks](Playbooks).
 
 ### Plugins
 
