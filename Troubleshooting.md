@@ -72,6 +72,7 @@ docker compose exec server castor-admin reset-password admin
 **Cause:** no connected agent passes the dispatcher's checks. The job waits, and is retried every few seconds, until one does. Check, in order:
 
 1. **Is any agent online?** The Agents page header says "N of M online".
+   The board's "N agents online" counts only agents that may work in this project; an agent limited to other projects (its **Projects** line on the Agents page) never takes this project's jobs. See [Agents](Agents#limiting-an-agent-to-projects).
 2. **Free slots.** Every matching agent is busy (Slots shows running/max). Raise `--max-concurrency` or **Edit agent → Max concurrent jobs**, or wait.
 3. **The card picks an agent** (its **Agent** field) that's offline or busy. Set it to **Any available agent**.
 4. **Tags.** A tag selector needs an agent with *every* tag listed. Compare with the tags on the Agents page.

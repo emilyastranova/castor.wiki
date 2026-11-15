@@ -67,7 +67,7 @@ An agent proves who it is in its first message (`hello`) with either its own tok
 **Per-agent tokens** (recommended):
 
 - A token is `castor_` followed by 32 random bytes. The server stores only its SHA-256 and a short prefix, so it's shown once, when created or rotated.
-- The first agent to connect with an unused token is bound to it and receives the tags you gave the token. From then on the token decides which agent this is: connecting with a different `--name` renames that agent.
+- The first agent to connect with an unused token is bound to it and receives the tags and the project limit you gave the token (see [Limiting an agent to projects](#limiting-an-agent-to-projects)). From then on the token decides which agent this is: connecting with a different `--name` renames that agent.
 - **Rotate** (on the agent's card, under **Auth**) makes a new token; the old one stops working at once and the connected agent is disconnected until you restart it with the new token.
 - **Revoke** disables the token and disconnects the agent. A revoked agent can't reconnect with this token or with the shared secret. To use the machine again, **Forget agent** and enroll it with a new token.
 - Tokens nobody has used yet are listed under **Tokens not used yet**, where you can revoke them and then delete them.
@@ -80,17 +80,34 @@ Once every agent has a token, set `CASTOR_ALLOW_SHARED_AGENT_SECRET=false` on th
 
 The dispatcher runs whenever a job is queued, an agent connects, or a job finishes, and also every `CASTOR_DISPATCH_INTERVAL` seconds (5 by default). It walks queued jobs oldest first. An agent is a candidate for a job only if all of these hold (`dispatcher.agent_matches`):
 
-1. **It has a free slot**: fewer running jobs than its max concurrency.
-2. **Interactive jobs** go only to agents that support a terminal (any POSIX agent; not Windows).
-3. **Runtime:**
+1. **It may work for the job's project**: an agent limited to some projects only takes theirs (see below).
+2. **It has a free slot**: fewer running jobs than its max concurrency.
+3. **Interactive jobs** go only to agents that support a terminal (any POSIX agent; not Windows).
+4. **Runtime:**
    - a job whose command names a **tool** needs an agent that has a way to provide that tool (a container runtime for an image or build recipe, or the host shell for a host install; see below);
    - a job with an **image** needs podman or docker;
    - a plain **shell command** needs either the host shell (`--allow-host`) or a container runtime (it then runs in `--default-image`).
-4. **Selector:** if the card names an agent, only that agent; if it lists tags, the agent must have every one of them. A job that is one of a card's runs on every tagged agent goes only to its own agent.
+5. **Selector:** if the card names an agent, only that agent; if it lists tags, the agent must have every one of them. A job that is one of a card's runs on every tagged agent goes only to its own agent.
 
 Among the candidates it prefers an agent that already has the tool built, then (for plain shell commands) one that runs them on the host rather than in its default image, then the one with the fewest running jobs.
 
 A job no agent matches stays **queued** and is retried on every pass; nothing fails. A job whose tool isn't in the library, or whose variable set can't be resolved, fails right away with the reason on the card. See [Troubleshooting](Troubleshooting#a-job-stays-queued).
+
+### Limiting an agent to projects
+
+By default an agent runs jobs from any project. To keep one to some projects (a box inside one client's network, say, or one that only some projects' targets should come from), an admin turns off **Runs jobs from any project** and ticks the projects:
+
+- on an existing agent: **Edit agent** on its card;
+- on a new one: in **Enroll agent**, so the agent is limited from the moment it connects, before it can pick up other work. The agent that enrolls with the token gets the limit; you can change it later on the agent.
+
+A limited agent:
+
+- only takes jobs from its projects. Running a card on every agent with a tag, or a playbook run once per agent, leaves it out for other projects.
+- can't be chosen for a card or playbook run in another project. The agent pickers there don't offer it, and naming it through the API or MCP is refused.
+- isn't counted in "agents online" on other projects' boards.
+- is only listed, for people who aren't admins, if it may work in one of their projects.
+
+Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent` and `create_agent_token` (a list limits the agent; null lets it run any project's jobs).
 
 ### Tags and choosing an agent
 
@@ -253,7 +270,7 @@ Castor reads the config itself. Only `Host` patterns (with `*`, `?` and `!`), `H
 **Agents** in the navigation lists every agent the server knows, with how many are online. Each card shows:
 
 - the name, `user@hostname`, and a status: `idle`, `busy` (with the number of running jobs) or `offline`;
-- **OS**, **Runtimes** (`podman`/`docker` and `host`), **Slots** (running/max), **Seen** (when it last connected);
+- **OS**, **Runtimes** (`podman`/`docker` and `host`), **Slots** (running/max), **Projects** (which projects' jobs it may run), **Seen** (when it last connected);
 - **Auth**: its token prefix with **Rotate** and **Revoke**, or "shared secret";
 - its tags, and for admins **Edit agent** and **Forget agent** (only while it's disconnected).
 

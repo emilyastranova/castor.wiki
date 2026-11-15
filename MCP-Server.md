@@ -44,10 +44,10 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `list_parser_drafts` | Parsers the AI drafted for a job's outputs that its parser couldn't read | `GET /api/jobs/{job_id}/parser-proposals` | `jobs:read` |
 | `use_parser_draft` | Re-read a job's output with a draft (a waiting playbook step carries on); `save_as` also keeps it in the library | `POST /api/parser-proposals/{proposal_id}/apply` | `jobs:write` |
 | `list_agents` | Agents and SSH hosts: tags, slots, runtimes, connected or busy | `GET /api/agents` | `agents:read` |
-| `update_agent` | Change an agent's tags or concurrent jobs | `PATCH /api/agents/{agent_id}` | `agents:write` |
+| `update_agent` | Change an agent's tags, concurrent jobs or the projects it may work for (`project_ids`) | `PATCH /api/agents/{agent_id}` | `agents:write` |
 | `forget_agent` | Remove a disconnected agent | `DELETE /api/agents/{agent_id}` | `agents:write` |
 | `list_agent_tokens` | Enrollment tokens (prefixes only) and their agents | `GET /api/agent-tokens` | `admin` |
-| `create_agent_token` | A token for a new agent, with the `castor-agent` command to run on its machine | `POST /api/agent-tokens` | `admin` |
+| `create_agent_token` | A token for a new agent (optionally limited to projects), with the `castor-agent` command to run on its machine | `POST /api/agent-tokens` | `admin` |
 | `rotate_agent_token` | Replace an agent's token (the old one stops working) | `POST /api/agent-tokens/{token_id}/rotate` | `admin` |
 | `revoke_agent_token` | Revoke a token and disconnect its agent | `POST /api/agent-tokens/{token_id}/revoke` | `admin` |
 | `delete_agent_token` | Delete a revoked or unused token | `DELETE /api/agent-tokens/{token_id}` | `admin` |
