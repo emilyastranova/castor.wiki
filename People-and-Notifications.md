@@ -72,6 +72,7 @@ Exporting a project carries the handles of the groups it's shared with or whose 
 ## Mentions and assignments
 
 - **Assigning** someone to a card notifies them: "*Name* assigned you *card*" (not when you assign yourself).
+- **Due dates** notify a card's assignees (or whoever made it) once when it's due within a day and once when it's overdue, and a card that was waiting on others tells them when it **can start**. See [Cards](Cards#due-dates).
 - **Mentioning** someone in a comment (`@username`) notifies them with the start of the comment; the link opens the card on that comment. Only people who can see the project can be mentioned; editing a comment notifies only people it adds. See [Cards](Cards#comments).
 - Unread mentions of you head **Needs attention** on Home, and the timeline's **Mine** filter shows what's about you: your assigned and opened cards, cards you commented on, and comments that mention you.
 

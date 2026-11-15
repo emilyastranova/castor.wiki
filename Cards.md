@@ -168,7 +168,23 @@ The Fields tab holds free key/value pairs such as CVSS, asset owner or ticket ID
   - **Duplicates:** a card that would end up with the same tag twice keeps one.
   - Other projects' cards are left alone, and the change is recorded in the project's activity.
 
-Cards also have a `due_at` date in the data model and the API, but the web UI doesn't show or set it yet.
+## Due dates
+
+Set **Due** in the card dialog's side column, or when making a card. A date on its own means the end of that day (so a card due Friday isn't overdue on Friday morning); add a time when it matters. The × clears it.
+
+- **On the board** the card shows it as a chip: **Overdue 2d** in red, **Today 17:00** or **Tomorrow** highlighted when it's due within a day, and a quiet **Thu** or **18 Nov** further out. In a Done or Reported column it stays quiet. The list view shows the same.
+- **Reminders:** the card's assignees (or whoever made it, if nobody is assigned) get a notification once when it's due within a day, and once when it's overdue (that one stays on screen until dismissed). Changing the date reminds again. Finished, archived and playbook step cards aren't reminded.
+- **On the desktop:** reminders are ordinary notifications, so they show on your desktop if you've allowed it (the bell's menu, or **Show them on my desktop** under a card's due date). See [People and Notifications](People-and-Notifications).
+
+## Depends on
+
+A card can wait on other cards of the same project: the design before the build, the scan before the report. In the card dialog's **Depends on**, **Add a card it waits on** picks one (start typing to find it).
+
+- **Blocked:** until every card it waits on is done, reported or archived, the card is **Blocked**: a chip on the board (with how many, and their names on hover), and in the dialog the list of what it waits on, with where each one is (finished ones ticked and struck through). Once they're all finished it says **Ready**.
+- **Starting a blocked card** (dragging it into In Progress, choosing In Progress in the dialog, or **Run** on a command card) asks first: *Start it anyway? It waits on …*. **Start anyway** goes ahead; **Cancel** leaves it where it was. Over the API and MCP that's a 409 unless you pass `force`.
+- **Unblocked:** when the last card it waited on is finished, its assignees (or whoever made it) are told *“…” can start*, and boards update straight away.
+- **Blocks:** a card that others wait on lists them under **Blocks**.
+- A card can't wait on itself, on a card of another project, on a playbook step's card (wait on its run's card), or in a circle (A waits on B, which waits on A). Deleting a card takes it out of every list that named it; the × next to an entry removes it.
 
 ## Notifications when it finishes
 

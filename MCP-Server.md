@@ -18,13 +18,13 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `get_card` | One card: title, description, command, latest job | `GET /api/tasks/{task_id}` | `projects:read` |
 | `list_comments` | A card's comments, newest first | `GET /api/tasks/{task_id}/comments` | `projects:read` |
 | `create_card` | Create a manual or command card (a shell `command`, or `command_ref` + `command_args`), optionally in a column, with tags and an agent selector | `POST /api/projects/{project_id}/tasks` | `projects:write` |
-| `move_card` | Move a card to a column; into the active column runs a command card | `POST /api/tasks/{task_id}/move` | `projects:write` |
+| `move_card` | Move a card to a column; into the active column runs a command card (a blocked card needs `force`) | `POST /api/tasks/{task_id}/move` | `projects:write` |
 | `comment` | Add a markdown comment (`@username` mentions notify people) | `POST /api/tasks/{task_id}/comments` | `projects:write` |
 | `attach_file` | Attach a file (base64); the result includes markdown to show it in a comment. Snapshots are drawn in the browser, so they have no tool of their own | `POST /api/tasks/{task_id}/attachments` | `projects:write` |
 | `list_alert_channels` | Chat and webhook channels alerts can go to: ids, names and kinds (no settings) | `GET /api/alert-channels/brief` | `projects:read` |
 | `list_people` | Everyone who can see a project, for alert people and `@mentions` | `GET /api/projects/{project_id}/people` | `projects:read` |
 | `set_card_alerts` | Set when a card's runs alert (`on`: `finish`, `failure` or `none`), to which `channels` and `people`, plus `long_minutes` and `decisions`; replaces the card's alert settings, and empty channels and people turn them off | `PATCH /api/tasks/{task_id}` | `projects:write` |
-| `run_card` | Run a command card now; `agent_selector` (optional) sets where first, including `{"tags": [...], "all": true}` for every connected agent with the tags | `POST /api/tasks/{task_id}/run` | `jobs:write` |
+| `run_card` | Run a command card now; `agent_selector` (optional) sets where first, including `{"tags": [...], "all": true}` for every connected agent with the tags; a blocked card needs `force` | `POST /api/tasks/{task_id}/run` | `jobs:write` |
 | `list_jobs` | A card's runs, newest first | `GET /api/tasks/{task_id}/jobs` | `jobs:read` |
 | `get_job` | A job's status, exit code, agent and times | `GET /api/jobs/{job_id}` | `jobs:read` |
 | `get_job_output` | A job's output as plain text (the end, if long) | `GET /api/jobs/{job_id}/output` | `jobs:read` |
@@ -65,7 +65,7 @@ Beyond those, there's a tool for nearly everything a person can do in the UI. Ea
 
 | Area | Tools |
 | --- | --- |
-| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, `group_assignees`, timeout…), `delete_card`, `archive_card`, `restore_card`, `archive_column`, `list_archived_cards`, `duplicate_card`, `card_history`, `list_attachments`, `list_project_files`, `delete_attachment`, `edit_comment`, `move_comment`, `delete_comment` |
+| Cards | `update_card` (title, command, library command and arguments, image, `agent_selector`, tags, priority, assignees, `group_assignees`, timeout, `due_at`, `waits_on`…), `card_dependencies`, `delete_card`, `archive_card`, `restore_card`, `archive_column`, `list_archived_cards`, `duplicate_card`, `card_history`, `list_attachments`, `list_project_files`, `delete_attachment`, `edit_comment`, `move_comment`, `delete_comment` |
 | Jobs and results | `list_recent_jobs`, `list_job_files`, `job_changes`, `run_changes`, `reparse_job`, `draft_parser`, `dismiss_parser_draft`, `explain_failure` |
 | Projects and boards | `get_project`, `create_project`, `update_project`, `delete_project`, `project_activity`, `list_activity`, `list_project_members`, `set_project_members`, `add_column`, `update_column`, `delete_column`, `list_clients`, `create_client`, `update_client`, `delete_client`, `dashboard_summary`, `dashboard_feed` |
 | Timeline posts | `list_posts` (optionally one `tag`), `list_post_tags`, `post_to_timeline`, `edit_post`, `move_post`, `delete_post` |
