@@ -71,6 +71,7 @@ Fields save when you leave them (blur), and only fields you actually typed in. V
 | Duplicate… | Copy the card (not for run or step cards) |
 | Run again… | Run cards: start the playbook again with the same inputs |
 | Copy link | Copies the card's URL |
+| Archive / Restore to the board | Takes the card off the board, keeping everything (see [Archiving cards](#archiving-cards)) |
 | Delete card | Deletes it with its comments, attachments and job history (asks first) |
 
 ## The command form
@@ -91,7 +92,7 @@ On a phone, a command card that has already run opens with this form folded to o
 
 A card made **From library** points at a library command (`command_ref`) and keeps its argument values (`command_args`). The server renders the command line from the definition and the arguments, shell-quoting every value, so a value is always exactly one shell word. The form shows the command's name and whether it's **built-in** or **yours**.
 
-Change arguments in the form, then **Save arguments** (or **Discard**). **Run** is disabled while there are unsaved arguments. The rendered command is shown under the arguments as you type ("Will run in …").
+Change arguments in the form, then **Save arguments** (or **Discard**). **Run** is disabled while there are unsaved arguments. The rendered command is shown under the arguments as you type ("Will run in …"), folded to its first line and how many lines it has; click it to see the whole command.
 
 **Detach from library** (card menu) cuts the link: the rendered command line stays on the card as a plain shell command you edit by hand, and the card's variable bindings are dropped. The UI has no way to link it again; make a new card from the library instead.
 
@@ -188,6 +189,18 @@ Cards also have a `due_at` date in the data model and the API, but the web UI do
 | Output | Finished runs with their logs, parsed results and artifacts |
 
 The copy's history says where it came from. A playbook run card offers **Run again…** instead, and step cards can't be duplicated.
+
+## Archiving cards
+
+Archive a card you're finished with to clear it off the board without losing anything:
+
+- **One card:** **Archive** in its menu. The card leaves the board and its dialog closes, with **Undo** for a few seconds.
+- **A whole column:** the ⋮ in the column's header (Done, for example) → **Archive all N cards…**. It asks first, and running cards stay.
+- **Finding them again:** **Archived cards…** in the board's project menu lists them, most recently archived first, each with the column it came from. Search titles, descriptions and tags. Click a card to open it, or **Restore** to put it back in the column it left.
+
+An archived card keeps its comments, files, runs and history, and still opens from links, notifications and search, where it's marked "(archived)". It has a banner saying it's archived, with **Restore**. While archived it isn't counted on the project's Home or in anyone's open cards, and it can't be moved or run. A card that's running, or a playbook run that's still going, can't be archived until it finishes or you cancel it. A playbook's step cards go with their run card. A duplicate of an archived card starts on the board.
+
+Archiving and restoring show in the activity feed. Over the API and MCP: `archive_card`, `restore_card`, `archive_column` and `list_archived_cards` (see [MCP Server](MCP-Server)).
 
 ## Run cards for playbooks
 

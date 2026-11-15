@@ -18,7 +18,7 @@ Operators and admins create projects from the project picker (**New project**, o
 
 Whoever creates a project becomes a member of it. A new project gets six columns (see [Columns and their roles](#columns-and-their-roles)) and the `auto_advance` setting turned on.
 
-**Edit project** (operators) and **Delete project** (admins only) are in the board's project menu (the ⋮ button). Deleting removes every card, comment, attachment and job history in it and cannot be undone. **Export project…** in the same menu writes a `.castor.zip`; see [Import and Export](Import-and-Export).
+**Edit project** (operators) and **Delete project** (admins only) are in the board's project menu (the ⋮ button). Deleting removes every card, comment, attachment and job history in it and cannot be undone. **Export project…** in the same menu writes a `.castor.zip`; see [Import and Export](Import-and-Export). **Archived cards…** lists the cards taken off the board, to open or restore them; see [Cards](Cards#archiving-cards).
 
 ### The current project
 
