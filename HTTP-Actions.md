@@ -97,6 +97,8 @@ paginate:
 
 Paging stops at an empty page, a missing next cursor or link, a short page, or the `stop` limits. The log shows one line per page.
 
+Past 20,000 records (or 8 MB), the records aren't printed as one array: they're kept as `records.jsonl` (one JSON record per line) in the run's files, the console shows the first 20, and the output's parsers read the file. `json-records` reads JSON lines as well as a JSON document.
+
 `batch: {arg: hosts, size: 100}` sends one request per 100 values of the list argument `hosts` and joins the answers the same way.
 
 ## Sent from an agent's network
@@ -108,7 +110,7 @@ Paging stops at an empty page, a missing next cursor or link, a short page, or t
 
 Either way the server runs the job: paging, retries, rate limits and progress are decided there, and the agent only sends each request and hands back the answer. The run's output says which agent it went through. If that agent disconnects mid-run, the job waits and carries on through one that's connected.
 
-Agents send requests unless they're started with `--no-http` ([Agents](Agents)); SSH hosts and agents from before 1.2 don't, and aren't offered. The address rules below don't apply to requests an agent sends (that's its own network), but the list of allowed hosts does. In a playbook, HTTP steps are sent from the server whatever agent the run uses.
+Agents send requests unless they're started with `--no-http` ([Agents](Agents)); SSH hosts and agents from before 1.2 don't, and aren't offered. The address rules below don't apply to requests an agent sends (that's its own network), but the list of allowed hosts does. In a playbook, an HTTP step is sent from the server whatever agent the run uses, unless the step says `send_from: {tags: [lab]}` (or `{agent_id: …}`); see the [playbook spec](Playbooks).
 
 ## When the API pushes back
 
@@ -138,9 +140,14 @@ It can't change the address, the method or the body. Wait, smaller and slower co
 A rate limit keeps Castor within what an API allows: `60/minute`, `5/second`, `1000/hour` or `10000/day`, optionally with `, 2 at once`.
 
 - **On a variable set** (Variables → the set → Rate limit): every request made with its values, from every card, playbook and project together. APIs count per key, so this is usually the one to set.
-- **On a card**: that card's own requests, so one big run doesn't use up a shared key. Without one, the definition's `rate_limit` applies.
+- **On a card**: that card's own requests, so one big run doesn't use up a shared key. Without one, the definition's `rate_limit` applies. A playbook step can set its own with `rate_limit:` on the step.
+- **In use now:** a variable set's dialog (and a plugin's, for its actions' limit) shows how much room is left, how many requests are in flight, and any pause the API asked for. An export carries a set's limit but not its counter: the importing instance starts with the whole limit.
 
 A request waits until every limit that applies has room, and says so in the log (`Waiting 12 s (the Jira prod rate limit, 100/minute)`). Limits survive a restart.
+
+## Try it
+
+A definition's **Try it** tab in the Library sends it once: pick a project, fill in the arguments and credentials, and **Send it**. It runs on a card made for it and archived straight away (limits, approvals and masked secrets as for any run), and the tab shows the console and parsed results as they come. The card stays under **Archived cards** with its run. MCP and plugin actions have it too; assistants use `try_action`.
 
 ## Where requests may go
 

@@ -109,6 +109,8 @@ A few other step keys you'll use:
 | --- | --- |
 | `skip_if_empty: true` | If a value the step takes from an upstream step is empty, mark the step `skipped` instead of running it. Set it on command steps whose required arguments come from upstream. |
 | `for_each` | Run the command once per item of a list: one card and one job per item, `{{ item }}` (or `{{ item.<field> }}`) in `args`. Optional `concurrency` and `max_items` (default 100, at most 1000). |
+| `rate_limit` | HTTP action steps: the most requests the step makes (`60/minute`), on top of its credential's limit. |
+| `send_from` | HTTP action steps: send its requests through an agent, `{tags: [lab]}` or `{agent_id: …}`; without it, from the Castor server. |
 | `vars` | Bind a command's variable slots to a `varset` input or a named set. Values never appear in the command line or the card. |
 
 ## Transforms

@@ -7,14 +7,17 @@ An MCP action calls one tool on another [Model Context Protocol](https://modelco
 | | How | Where it runs |
 | --- | --- | --- |
 | **Over HTTP** | The server's address (Streamable HTTP) and headers | Requests go from the Castor server, under the [address rules](HTTP-Actions#where-requests-may-go) |
+| **Over HTTP with SSE (older servers)** | The address of a server that still uses the 2024-11-05 HTTP+SSE transport, and headers | As above. The server must name a message address on the same host and port as its URL; anything else is refused |
 | **A program an agent runs** | A program that speaks MCP on stdin and stdout (`npx …`, `uvx …`), on the agent's host, from a container image, or from a [tool](Tools) in the library | On an agent the server picks (one that matches its **Agent** choice, can run it and is up to date) |
 
 - **Secrets** come from a **variable set**: `{{ field }}` in the headers (HTTP) or the environment (`NAME={{ token }}`, stdio) is filled in from that set when it's used, so the token stays in the [vault](Variables-and-the-Vault). A container gets them by name (`-e NAME`), never on its command line, and they're masked in every log.
 - **Check** connects and reads the server's name and its tools; each tool shows its description and inputs, with **Make an action**.
-- **Projects:** a server can be limited to some projects; others' cards can't call it.
+- **Projects:** a server can be limited to some projects; others' cards can't call it. A stdio server must be: you choose its projects, and each project gets its own running program on the agent, so one project's calls never share a program (or anything it keeps between calls) with another's.
 - A stdio program keeps running between calls and is stopped after **Stops after idle** seconds (300 by default). If it stops in the middle of a call, the call is tried again and the agent starts it anew.
 
-Agents run stdio servers from Castor 1.3 on. The older SSE transport isn't supported yet; most servers also offer Streamable HTTP.
+Agents run stdio servers from Castor 1.3 on.
+
+**Export / Import** on the MCP servers page moves them between instances (templates only: their secrets stay in the variable set). Exporting an MCP action from the Library brings its server along. See [Import and Export](Import-and-Export).
 
 ## The format
 

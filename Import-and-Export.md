@@ -9,6 +9,7 @@ An archive is a zip file named `<label>….castor.zip`. Inside (`transfer.py`):
 | `manifest.json` | Format version, Castor version, who exported it and when, what it contains, and how secrets were handled |
 | `library/{parsers,commands,tools,playbooks,themes}/<id>.yaml` | Library items and custom [themes](Themes), as their YAML |
 | `library/variable_kinds.json` | Variable kinds |
+| `library/mcp_servers.json` | [MCP servers](MCP-Actions) (also brought along by the MCP actions exported), without secrets: their variable set comes from the file or matches one of the same name. Only admins import them; one that exists here can be skipped or replaced, not copied (definitions name its id) |
 | `variable_sets.json` | Variable sets (secrets only with a passphrase, see below) |
 | `projects/<id>.json` | Every row of each project |
 | `files/<attachment id>` | Attachment files (uploads, screenshots, artifacts) |
