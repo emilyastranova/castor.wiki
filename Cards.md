@@ -229,6 +229,18 @@ An archived card keeps its comments, files, runs and history, and still opens fr
 
 Archiving and restoring show in the activity feed. Over the API and MCP: `archive_card`, `restore_card`, `archive_column` and `list_archived_cards` (see [MCP Server](MCP-Server)).
 
+## Cards with subtasks
+
+A card can be an activity ("Update homelab LXCs", "Patch the DMZ hosts") holding smaller cards as its **subtasks**, so the board shows the activity once instead of every small task. Subtasks are ordinary cards (manual or command, with their own comments, files, assignees, due dates and runs), but they don't appear on the board.
+
+- **On the board:** the activity shows a progress bar and its state in a word: *2/6 done*, *2/6 · 1 going*, *1 failed*, *Needs you* (a subtask waiting for approval) or *All 6 done*.
+- **The Subtasks tab** in the card's dialog lists them in order with their column, latest run, due date and assignees. Type a title in **Add a subtask** and press Enter to add one, or **Add cards from the board** to move existing cards in. Each one's ⋮ moves it up or down, or **Make it its own card** puts it back on the board. **Run all N commands** starts every command subtask that isn't finished or running (ones that wait on unfinished cards are left out, and it says which).
+- **Opening a subtask** shows its own card on top of the activity (`?task=<activity>&step=<subtask>`), with a line saying which card it belongs to and **Make it its own card**. Links to a subtask open it there.
+- **The activity follows its subtasks:** it moves to In Progress when one starts, and to Review (or Done) when every one is in Review, Done or Reported, or archived. A project can turn this off (`subtasks_move_card: false` in its settings).
+- **Grouping cards to tidy a board:** **Group cards into one…** in the board's project menu. Give the new card a title, tick the cards (filter by title or tag, or **Choose all** for a column), and **Group**. The new card goes in the column most of them were in. Over MCP, `consolidate_cards` does the same.
+
+Subtasks go one level deep: a subtask can't have subtasks, and a card with subtasks can't become one. Playbook run cards and their steps take no part. Archiving an activity archives its subtasks too, and restoring it brings those back (not ones you archived separately before). Deleting an activity puts its subtasks back on the board. Duplicating it copies its subtasks as fresh cards, and duplicating a subtask keeps the copy in the same activity. Exports carry them.
+
 ## Run cards for playbooks
 
 A playbook run is one card on the board, not a card per step. It is created in In Progress, shows a progress bar and its state (Running · done/total, Needs you, Done, Failed, Cancelled), and moves to Review once when the run ends (unless someone moved it). It opens on the **Run** tab: inputs, decisions waiting for you, the graph and the step list. A step opens as its own card on top of the run card (`?task=<run card>&step=<step card>`), with its console, results, files and comments; old links to a step card redirect there. Step cards never appear on the board.
