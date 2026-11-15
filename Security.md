@@ -20,7 +20,7 @@ The API refuses to demote or disable the last active admin. If a database ever h
 
 ## Single sign-on
 
-People can sign in through an OpenID Connect provider instead of a password, and password sign-in can be turned off. See [Single Sign-On](Single-Sign-On).
+People can sign in through an OpenID Connect or SAML provider instead of a password, and password sign-in can be turned off. See [Single Sign-On](Single-Sign-On).
 
 ## Sessions
 
