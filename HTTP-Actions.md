@@ -155,6 +155,7 @@ Admins decide in **Settings → General → Outbound requests**:
 ## See also
 
 - [MCP Actions](MCP-Actions): tools on other MCP servers, the same way
+- [Plugins](Plugins#library-actions-on-cards-and-in-playbooks): actions a plugin adds to the library
 - [Commands](Commands): the format HTTP actions share
 - [Variables and the Vault](Variables-and-the-Vault): the Webhook, Jira and API token kinds
 - [Parsers](Parsers): `json-records` and `json-value`

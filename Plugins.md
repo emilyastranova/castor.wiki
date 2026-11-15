@@ -76,6 +76,12 @@ An action that takes a file asks for one. It then runs in the background: a bar 
 
 Through the [MCP server](MCP-Server): `list_plugin_actions`, `run_plugin_action` (with a file as base64), `get_plugin_run`, `list_plugin_runs`. Through the API: `POST /api/plugins/{id}/actions/{action}` (a form with the file) or `POST /api/plugin-actions/run` (JSON).
 
+### Library actions: on cards and in playbooks
+
+A plugin can also add actions to the **library** (from Castor 1.4): its manifest's `library_actions` become read-only definitions in the Library's **Plugin actions** folder, named `<plugin id>-<action id>`, for as long as the plugin is installed. A card picks one like any command, fills its arguments and variable sets, and runs it; a playbook step names it in `command_ref`. The plugin's code runs it in its sandbox, its log lines and progress show in the card's console, and what it returns is the run's output, read by the definition's parsers into results. Cancelling the run tells the plugin to stop.
+
+Admins can cap how often a plugin's library actions run (from every card and playbook together) with **Rate limit** on its page in Settings → Plugins, which also lists them. When the plugin is removed, its library actions go, and cards that used them become manual cards. `shodan-enrich` 1.2.0 in castor-plugins has one: **Shodan host lookup**.
+
 ## Unrestricted plugins
 
 Almost every plugin is sandboxed. A few need what a sandbox can't give, like Watch folder reading a folder on the server; those say `runtime: unrestricted`, and run with **full access to the Castor server**: its files (configuration, the database password, the vault key, every project's data), its programs and any network. Castor can't limit or watch what one does, so:
@@ -189,9 +195,37 @@ What `ctx` offers:
 | `ctx.log`, `console.log` | Its log, on Settings → Plugins |
 | `ctx.events.on(name, handler)` | What it does when something happens in a project it's enabled in. The handler gets `event`: `name`, `at`, `project`, `user` (who caused it, or null), `settings`, `data` |
 | `ctx.ui.on(name, handler, {readOnly})` | Answers its panels' `Castor.call(name, args)`. The handler gets `call`: `name`, `args`, `panel`, `user` (with `can_write`), `project`, `task`, `asset`, `settings`; what it returns goes back to the panel. Viewers reach only handlers marked `readOnly: true` |
-| `ctx.actions.on(id, handler)` | What an action does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `settings`, `progress({done, total, text})`, `log`; what it returns is shown to the person who ran it |
+| `ctx.actions.on(id, handler)` | What an action (a button, or a library action) does. The handler gets `run`: `user`, `project`, `task`, `asset`, `file` (`name`, `size`, `text()`, `bytes()`, `stream()`), `settings`, `progress({done, total, text})`, `log`, and for library actions `args` (the card's values), `vars` (`{slot: {field: value}}`, the bound variable sets, secrets included: don't log them), `job` and `signal` (aborted when the run is cancelled). It returns text, or `{message, output}`: the message is shown, and a library action's `output` (text or anything JSON) is the run's output for its parsers |
 
 To work on it with plain Deno, give the folder a `deno.json` that maps `@castor/plugin` to Castor's SDK (`server/castor_server/plugin_sdk/mod.ts`), as castor-plugins' `plugins/nessus-import/deno.json` does (from GitHub); Castor ignores that file. Then `deno check main.ts`, write tests with `deno test`, and pack it with castor-plugins' `python3 scripts/pack.py <folder>` (tests, `samples/` and `deno.json` are left out).
+
+### Library actions
+
+```yaml
+library_actions:
+  - id: crack                  # in the library as <plugin id>-crack
+    name: Crack hashes
+    description: Tries a word list against hashes
+    args:                      # the command format's (Commands): typed, checked, with defaults
+      - { name: hashes, type: list, required: true }
+    vars:                      # variable sets the card binds
+      - { name: creds, kind: credential, required: false }
+    outputs:                   # parsers over what the handler returns as `output`
+      - { name: cracked, parser: json-records, options: { records: cracked } }
+    timeout_minutes: 30
+    rate_limit: 10/minute      # a suggestion for cards; admins set the plugin's own
+```
+
+```ts
+ctx.actions.on("crack", async (run) => {
+  const hashes = run.args.hashes as string[];
+  run.progress({ done: 0, total: hashes.length });
+  const cracked = await crack(hashes, { signal: run.signal });
+  return { message: `${cracked.length} cracked`, output: { cracked } };
+});
+```
+
+Library actions and button actions share one set of ids, and `<plugin id>-<action id>` has to fit in 63 characters. A plugin with library actions should say `castor: ">=1.4"`; older Castors refuse the manifest.
 
 ### Events
 
