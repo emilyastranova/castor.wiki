@@ -31,7 +31,7 @@ Fields that are secrets (every webhook URL, tokens, Pushover keys, a custom webh
 
 ### Delivery
 
-Alerts are sent in the background with a 10-second timeout. A slow or dead endpoint never holds up a run; the failure is recorded in the channel's deliveries and the server log. Links in alerts are absolute only when `CASTOR_PUBLIC_URL` is set (see [Configuration](Configuration)); without it the `link` variable is empty.
+Alerts are sent in the background with a 10-second timeout. Like [HTTP actions](HTTP-Actions#where-requests-may-go), they never go to loopback, link-local or reserved addresses (or private ones, if an admin blocks them) unless an admin allows the address in Settings → General. A slow or dead endpoint never holds up a run; the failure is recorded in the channel's deliveries and the server log. Links in alerts are absolute only when `CASTOR_PUBLIC_URL` is set (see [Configuration](Configuration)); without it the `link` variable is empty.
 
 ## Events and rules
 

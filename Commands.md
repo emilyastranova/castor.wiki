@@ -341,6 +341,7 @@ With an AI provider configured, the Library's **New** menu adds **Generate a com
 
 ## See also
 
+- [HTTP Actions](HTTP-Actions): definitions that make an HTTP request instead of running a command
 - [Tools](Tools): what `tool:` points at and how agents get it
 - [Parsers](Parsers): turning output into typed results
 - [Variables and the Vault](Variables-and-the-Vault): credentials, keys and target lists

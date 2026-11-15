@@ -52,6 +52,14 @@ The server uses `pydantic-settings` ([`server/castor_server/config.py`](https://
 | `CASTOR_AGENT_OFFLINE_AFTER` | `45` | Seconds without hearing from an agent before it counts as offline: its running jobs are marked lost and its connection is closed, so a hung agent stops getting work and a live one reconnects. Keep it a few times `CASTOR_AGENT_HEARTBEAT_INTERVAL`. |
 | `CASTOR_DISPATCH_INTERVAL` | `5.0` | Seconds between dispatcher passes when nothing wakes it sooner (a new job, an agent connecting, a job finishing). |
 
+### HTTP actions and outbound requests
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CASTOR_HTTP_ALLOW_ADDRESSES` | empty | Addresses or networks (comma separated, `127.0.0.1/32`) that [HTTP actions](HTTP-Actions) and alert channels may reach although they're loopback, link-local or reserved. Added to the list in Settings → General. |
+| `CASTOR_SERVER_RUNNER_SLOTS` | `8` | HTTP actions the server runs at once; more wait their turn. |
+| `CASTOR_HTTP_MAX_BYTES` | `52428800` (50 MB) | The most of a response an HTTP action reads; a bigger one fails the job. |
+
 ### Storage and uploads
 
 | Variable | Default | What it does |
@@ -106,6 +114,7 @@ Admins change these in the UI. They apply to everyone on the instance, are store
 | Setting | UI | Default | What it does |
 | --- | --- | --- | --- |
 | `notes_per_project` | **Settings → General → Pinned notes per project** | `4` (1 to 12) | How many pinned notes a project's Home can have. More than 4 wraps onto a second row of the dashboard. |
+| `http_allow_addresses`, `http_block_private`, `http_allowed_hosts` | **Settings → General → Outbound requests** | none, off, none | Addresses allowed despite the outbound block, blocking private networks too, and the hosts HTTP actions may call (empty: any). See [HTTP Actions](HTTP-Actions#where-requests-may-go). |
 | `ai_chains` | **Settings → AI → Models** | none | The LLM models Castor uses per purpose, tried in order (later ones are fallbacks): `default` for generating things, `resolver` for deciding paused playbook steps (empty: use `default`). Each entry is a provider and a model name. See [AI](AI). |
 
 Other admin pages under **Settings** (Users, API tokens, Alerts, AI providers, Activity log, Import and export) hold data rather than settings; they're covered on their own pages.

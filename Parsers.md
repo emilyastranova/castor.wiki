@@ -43,6 +43,8 @@ Built-ins are Python in [`parsers.py`](https://github.com/emilyastranova/castor/
 | `lines` | `list<string>` | any text, one value per non-empty line (trimmed) | `match` (regex filter), `ignore_case` (default `false`), `unique` (default `false`) |
 | `regex` | `list<string>` | every match of a pattern in any text | `pattern` (required), `group` (number or name, default `0` = whole match), `ignore_case` (default `false`), `unique` (default `true`) |
 | `text` | `string` | the whole output, trimmed | none |
+| `json-records` | `list<object>` | JSON: an array, or the array at a dot path (an API's response; see [HTTP Actions](HTTP-Actions)); items that aren't objects become `value` | `records` (dot path, e.g. `results` or `data.items`; empty: the document) |
+| `json-value` | `string` | JSON: one value by dot path (a new issue's key); objects and lists come back as JSON text | `path` (required, e.g. `key` or `data.0.id`) |
 
 Notes:
 

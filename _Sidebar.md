@@ -22,6 +22,7 @@
 
 **Library**
 - [Commands](Commands)
+- [HTTP Actions](HTTP-Actions)
 - [Tools](Tools)
 - [Parsers](Parsers)
 - [Variables and the Vault](Variables-and-the-Vault)

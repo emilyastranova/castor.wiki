@@ -13,6 +13,9 @@ A job is created when a command card enters the active column, when you press **
 | `failed` | Non-zero exit code, a timeout, or an error (for example variables that couldn't be resolved, a tool that couldn't be prepared). |
 | `cancelled` | Someone cancelled it. |
 | `lost` | The agent disconnected while the job was in flight. |
+| `waiting` | An [HTTP action](HTTP-Actions) waiting for a rate limit or the API's `Retry-After`, until the time it shows. It holds no slot; Cancel ends it. |
+
+[HTTP actions](HTTP-Actions) aren't sent to an agent: the Castor server runs them, and their output shows the request and response.
 
 The dispatcher looks at queued jobs oldest first whenever a job is queued, an agent connects, a job finishes, and every `CASTOR_DISPATCH_INTERVAL` seconds (default 5). It picks the first online agent that matches the card's agent choice (a specific agent or tags), has a free slot, and can run the job: a job with an image needs podman or docker, a job with a tool needs an agent that can provide it (one that already has it is preferred), and an interactive job needs an agent that supports terminals. See [Agents](Agents).
 

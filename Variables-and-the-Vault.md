@@ -23,6 +23,10 @@ Each card (or playbook step) that uses the command binds the slot to a set. The 
 | `target-list` | Target list | `entries` (list, required): hosts, IPs, CIDR ranges, domains or URLs |
 | `choice-list` | Choice list | `options` (list, required): values commands offer as a dropdown (`choices_from`) |
 | `api-token` | API token | `token` (secret, required), `base_url` (text, "Base URL") |
+| `webhook` | Webhook | `url` (secret, required, "Address"): a Slack, Teams, Discord or Mattermost webhook, or an ntfy topic. Whoever has it can post, so it's a secret. |
+| `jira-api` | Jira | `base_url` (text, required, "Site"), `email` (text, required), `token` (secret, required, "API token") |
+
+A set can also have a **Rate limit** for [HTTP actions](HTTP-Actions#rate-limits) (`60/minute`): the most requests made with its values, from every card and playbook together.
 
 Built-in kinds are read-only and are refreshed from the code at every start. If a built-in kind loses a field in a new release, that field's stored values are removed from its sets. On first start Castor also creates one set, **NetExec protocols** (a Choice list used by `netexec-auth`). After that it is an ordinary set you can edit or delete.
 
