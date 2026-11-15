@@ -9,10 +9,11 @@ If you can't or don't want to install anything on a machine, or it can't reach t
 The agent is the `castor-agent` package in [`agent/`](https://github.com/emilyastranova/castor/tree/main/agent). Its only dependency is `websockets`, so it installs on almost any host with Python 3.10 or later:
 
 ```bash
-git clone https://github.com/emilyastranova/castor.git
-pip install ./castor/agent
+pip install "castor-agent @ git+https://github.com/emilyastranova/castor.git@v1.0.0#subdirectory=agent"
 castor-agent --help
 ```
+
+Use the tag of the Castor release you run (`v1.0.0` here), or `main` for the newest. There's also an image, [`emilyastranova/castor-agent`](https://hub.docker.com/r/emilyastranova/castor-agent), with the docker CLI for running jobs in sibling containers through a mounted socket (the in-stack agent in `compose.yaml` uses it).
 
 The package also installs `castor-mcp`, a stdio bridge for MCP clients (see [MCP Server](MCP-Server)); it has nothing to do with running jobs.
 

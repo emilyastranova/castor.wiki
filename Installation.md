@@ -9,11 +9,14 @@ Agents (the processes that actually run jobs) are covered on their own page: [Ag
 
 ## Install with Docker or Podman Compose
 
+You need two files, no clone: `compose.yaml` and the example settings, both attached to every [release](https://github.com/emilyastranova/castor/releases).
+
 ```bash
-git clone https://github.com/emilyastranova/castor.git
-cd castor
-cp .env.example .env      # then edit the secrets
-docker compose pull && docker compose up -d
+mkdir castor && cd castor
+curl -fsSLO https://github.com/emilyastranova/castor/releases/latest/download/compose.yaml
+curl -fsSL https://github.com/emilyastranova/castor/releases/latest/download/env.example -o .env
+# edit the secrets in .env, then:
+docker compose up -d
 ```
 
 This runs the published images from Docker Hub, built for amd64 and arm64 by every release:
@@ -26,7 +29,7 @@ This runs the published images from Docker Hub, built for amd64 and arm64 by eve
 - a version such as `1.0.0`, or `1.0` for the newest 1.0.x, pins one;
 - `edge` follows the main branch.
 
-To build the images from your checkout instead, use `docker compose up -d --build`. [Releases](https://github.com/emilyastranova/castor/releases) lists each version and what changed.
+[Releases](https://github.com/emilyastranova/castor/releases) lists each version and what changed. To build the images from a checkout instead, see [The whole stack from a checkout](#the-whole-stack-from-a-checkout).
 
 Open <http://localhost:8080> and sign in with the admin username and password from `.env`.
 
@@ -63,12 +66,12 @@ Only the variables listed in the server's `environment:` block in `compose.yaml`
 | Service | Image | Role |
 | --- | --- | --- |
 | `db` | `postgres:16-alpine` | Database, in the `pgdata` volume. |
-| `server` | built from `server/` | API, UI WebSocket, agent gateway and dispatcher on port 8000 (not published). Its data directory is the `serverdata` volume at `/data`; the built-in `commands/`, `playbooks/` and `tools/` folders are mounted read-only. |
-| `web` | built from `web/` | The SvelteKit UI (Node, port 3000). It reaches the API at `API_INTERNAL_URL=http://server:8000`. |
-| `proxy` | `caddy:2-alpine` | Publishes `CASTOR_HTTP_PORT` and routes requests using [`deploy/Caddyfile`](https://github.com/emilyastranova/castor/blob/main/deploy/Caddyfile). |
-| `agent` | built from `agent/` | Optional sample agent, only started with the `agent` profile. |
+| `server` | `emilyastranova/castor` | API, UI WebSocket, agent gateway and dispatcher on port 8000 (not published). Its data directory is the `serverdata` volume at `/data`. The built-in commands, tools, playbooks and themes are inside the image (`/app/library`). |
+| `web` | `emilyastranova/castor-web` | The SvelteKit UI (Node, port 3000). It reaches the API at `API_INTERNAL_URL=http://server:8000`. |
+| `proxy` | `caddy:2-alpine` | Publishes `CASTOR_HTTP_PORT` and routes requests. |
+| `agent` | `emilyastranova/castor-agent` | Optional sample agent, only started with the `agent` profile. |
 
-The `deploy/` folder contains just the Caddyfile. It serves plain HTTP on port 80 inside the container and sends `/api/*` and `/ws/*` to `server:8000` and everything else to `web:3000`, so the browser sees one origin. The API reference is proxied too, at `/api/docs`.
+The proxy's configuration is written into `compose.yaml` itself (the `CADDYFILE` setting), so the compose file needs nothing beside it. It serves plain HTTP on port 80 inside the container and sends `/api/*` and `/ws/*` to `server:8000` and everything else to `web:3000`, so the browser sees one origin. The API reference is proxied too, at `/api/docs`. For HTTPS, put Castor behind your own reverse proxy or change the `CADDYFILE` setting.
 
 ### The in-stack agent (`agent` profile)
 
@@ -123,12 +126,11 @@ Back up the database, then get the new images:
 ```bash
 # Compose (Postgres)
 docker compose exec -T db pg_dump -U castor castor > castor-$(date +%F).sql
-git pull && docker compose pull && docker compose up -d   # add --profile agent if you use it
-# building from source instead: git pull && docker compose up -d --build
+docker compose pull && docker compose up -d   # add --profile agent if you use it
 # to restore: docker compose exec -T db psql -U castor castor < castor-YYYY-MM-DD.sql
 ```
 
-`git pull` keeps `compose.yaml` and the built-in library folders up to date. With `CASTOR_VERSION` pinned, change it to the new version before pulling. `GET /api/health` reports the version that's running. Migrations run on startup (above).
+With `CASTOR_VERSION` pinned, change it to the new version before pulling. The built-in library comes with the server image, so there's nothing else to update. `compose.yaml` itself rarely changes: when a release needs a new one, its notes say so, and you download it again from that release (keep your `.env`). `GET /api/health` reports the version that's running. Migrations run on startup (above).
 
 The database is not everything. The `serverdata` volume (`/data` in the server container) holds:
 
@@ -164,6 +166,20 @@ docker compose exec server castor-admin reset-password admin    # compose
 `castor-admin` uses the same settings as the server (`CASTOR_DATABASE_URL` and the rest), so run it where those are set: inside the server container, or from a checkout with the same environment.
 
 ## Running from source (development)
+
+### The whole stack from a checkout
+
+[`compose.dev.yaml`](https://github.com/emilyastranova/castor/blob/main/compose.dev.yaml) builds the images from a clone instead of pulling them, and mounts the checkout's `commands/`, `playbooks/`, `tools/` and `themes/` over the image's built-in ones, so your edits are used at the next server restart:
+
+```bash
+git clone https://github.com/emilyastranova/castor.git && cd castor
+cp .env.example .env      # then edit the secrets
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+```
+
+Put `COMPOSE_FILE=compose.yaml:compose.dev.yaml` in `.env` to make plain `docker compose` commands use both files. The images are tagged `castor/server:dev`, `castor/web:dev` and `castor/agent:dev`, so they never stand in for the published ones. To make a release, see `scripts/release.sh` in the repository.
+
+### Each part on its own
 
 One virtualenv at the repository root serves both Python packages:
 
