@@ -139,6 +139,8 @@ The database is not everything. The `serverdata` volume (`/data` in the server c
 
 For example, `docker compose exec server cat /data/vault.key` prints the generated key so you can store it somewhere safe.
 
+People with Castor open don't need to be told to reload: a page notices when a newer Castor is running (a new web build, or a new server version) when its tab comes back into view, when its live connection comes back after the restart, and every 10 minutes. It then shows **A newer Castor is running** with **Refresh** (and **Later**, which hides it for an hour), and the next move to another page loads the new version by itself. Opening a card or changing a filter on the same page doesn't reload it, so nothing being typed is lost.
+
 While the rebuilt containers start, the proxy may answer **502** for a short time; wait until the server logs `castor server ready`. See [Troubleshooting](Troubleshooting#502-bad-gateway-right-after-a-rebuild).
 
 Upgrading an older install to roles keeps everyone's access: users who were admins stay admins, everyone else becomes an operator, and every existing user becomes a member of every existing project.
