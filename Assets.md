@@ -97,16 +97,16 @@ Every report is an **observation**: which source said what (a parser on a job an
 
 ## The Assets page
 
-**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has four tabs, **Inventory**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
+**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has five tabs, **Inventory**, **Changes**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
 
 The Inventory tab shows:
 
 - the project's **Scope** (see below), with **Edit scope**,
-- a chip per type with its count, and **All**,
+- a chip per type with its count, and **All**, then **Not seen** (only what the latest run that covered it didn't find),
 - **Import** and **Add**,
 - the filter box, then the table: with one type picked, a column per field of that type; with **All**, the type and a Details summary; then each asset's links and when it was last seen.
 
-Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, a file's **Downloaded copy**, its **Relationships** and **Triggered runs**.
+Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, a file's **Downloaded copy**, its **Relationships**, **Triggered runs** and its **History** (see [One picture from many runs](#one-picture-from-many-runs)). An asset a run covered and didn't find shows **Not seen since …** at the top and a *not seen* tag in the table.
 
 ### Filtering
 
@@ -136,6 +136,24 @@ has_admin:svc_backup         hosts svc_backup is an admin on
 valid_on:10.0.0.5            credentials that work on 10.0.0.5
 affected_by:*                what a vulnerability was found on
 ```
+
+## One picture from many runs
+
+Every run that reports assets adds to the same inventory, whichever card, playbook or agent it came from: two port scans of overlapping ranges, a probe per subnet, a rescan a week later.
+
+**History.** An asset's dialog lists what each report did, newest first: **New** (with what it reported), **Changed** (`version 1.24 → 1.26`, a field reported for the first time shows as `title: Login`), **Seen** (reported again, nothing different), **Not seen**, **Still not seen** and **Back**. Each line names the source, the card it ran on, the agent it ran through and when.
+
+**Not seen.** A finished, successful run also records what it covered and didn't find, which is different from never having looked. What it covered is the card's targets (its `targets`, `hosts`, `url`… arguments, with target lists and assets expanded, minus its `exclude`); a scan of 10.0.1.0/24 says nothing about 10.0.2.5. Only these say what they didn't see:
+
+| Results | Speak for | Covered when |
+| --- | --- | --- |
+| `nmap.hosts` | hosts | the host is in the targets. Not for scans with `--open`, which only list hosts with an open port. |
+| `nmap.services` | services | the host is in the targets and the scan tried the port (nmap's own record of the ports it scanned, or the card's `ports`); a scan of port 445 says nothing about port 22 |
+| `httpx.results` | a host's root URL | the host is in the targets and didn't answer at all (httpx tries https before http, and doesn't look at paths ffuf found) |
+
+A failed or cancelled run says nothing, and parsing a run again doesn't record it twice. The asset stays in the inventory; the next run that sees it brings it back. The feed says "Didn't see 1 service it covered, seen before".
+
+**Changes tab.** Everything that changed in the project over a range (the last day, week, 30 or 90 days, or between two dates): new assets, changed values, what went unseen and what came back, grouped by day. Filter by type, scope group, the command that saw it and the agent it ran on, and by kind (**New**, **Changed**, **Not seen**, **Back**, each with its count). **CSV** downloads what's shown. The same is `GET /api/projects/<id>/assets/changes?since=…` and the MCP tool `asset_changes`.
 
 ## Relationships
 
@@ -198,7 +216,7 @@ A trigger runs a command or a playbook when an asset of some type is found or ch
 | Part | Choices |
 | --- | --- |
 | Name | e.g. "Sweep new hosts" |
-| When | an asset type, and **is found (new)**, **changes**, **is found or changes** or **gets a new relationship** (then the **Relationship**, e.g. "works on", and **With**, the other end's type) |
+| When | an asset type, and **is found (new)**, **changes**, **is found or changes**, **gets a new relationship** (then the **Relationship**, e.g. "works on", and **With**, the other end's type) or **isn't seen any more** (a run that covered it didn't find it: a port that closed, a host gone quiet) |
 | Only if (all of these) | conditions on the asset's fields: is, is not, contains, is set, is empty, >, <, ≥, ≤ |
 | Run | **A command** or **A playbook** from the library, with its arguments or inputs |
 | Guards | **Once per asset** (default on), **At most per hour** (default 20, up to 1000), **Enabled** |
