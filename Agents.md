@@ -114,6 +114,12 @@ A limited agent:
 
 Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent`, `create_agent_token`, `add_ssh_host` and `update_ssh_host` (a list limits the agent; null lets it run any project's jobs).
 
+### Network segment (vantage point)
+
+Where an agent sits on the network matters as much as what it runs: the same scan from the server VLAN and from the guest Wi-Fi should see different things. An admin sets **Network segment** under **Edit agent** (free text, e.g. "VLAN 20 / user LAN"; empty means not said). Its card then shows **Segment**.
+
+Every run on that agent records the segment on what it found, so the Assets page's **Reachability** tab can show, per host, service or URL, which segments reach it and what each sees ([Assets](Assets#reachability-what-each-segment-reaches)). Changing an agent's segment doesn't rewrite what earlier runs recorded. To compare segments on purpose, run a card on every agent with a tag (one agent per segment) and use **Compare by segment** on its Output tab. Over the API and MCP it's `segment` on `update_agent`. SSH hosts are agents too and take a segment the same way.
+
 ### Tags and choosing an agent
 
 Tags come from three places and are merged: the agent's `--tags`, the tags on the token it enrolled with, and edits on the Agents page (**Edit agent → Tags**). Because they're merged, removing a tag from `--tags` doesn't remove it from the agent; remove it on the Agents page.

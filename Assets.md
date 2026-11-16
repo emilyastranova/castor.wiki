@@ -97,7 +97,7 @@ Every report is an **observation**: which source said what (a parser on a job an
 
 ## The Assets page
 
-**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has six tabs, **Inventory**, **Gallery**, **Changes**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
+**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has seven tabs, **Inventory**, **Gallery**, **Changes**, **Reachability**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
 
 The Inventory tab shows:
 
@@ -154,6 +154,18 @@ Every run that reports assets adds to the same inventory, whichever card, playbo
 A failed or cancelled run says nothing, and parsing a run again doesn't record it twice. The asset stays in the inventory; the next run that sees it brings it back. The feed says "Didn't see 1 service it covered, seen before".
 
 **Changes tab.** Everything that changed in the project over a range (the last day, week, 30 or 90 days, or between two dates): new assets, changed values, what went unseen and what came back, grouped by day. Filter by type, scope group, the command that saw it and the agent it ran on, and by kind (**New**, **Changed**, **Not seen**, **Back**, each with its count). **CSV** downloads what's shown. The same is `GET /api/projects/<id>/assets/changes?since=…` and the MCP tool `asset_changes`.
+
+## Reachability: what each segment reaches
+
+Give agents a **network segment** ([Agents](Agents#network-segment-vantage-point)) and every run on them records where it looked from. The **Reachability** tab is the matrix: a row per host, service, URL or share, a column per segment, and in each cell that segment's latest word: **Reached** (with what it saw: a service's state, product and version; a page's status, title, server and certificate) or **Not reached** (a run from there covered it and didn't find it),, or a dash when nothing from there looked. What the segments disagree on is marked: values in a different colour, and "differs: reach, version…" under the asset. Filter by type, words and `field:value`, scope group, or **Only differences**.
+
+It builds up from ordinary runs too, not only from scans made for the purpose. To compare one scan from everywhere, run a card on every agent with a tag (`all` agents with the tag) and click **Compare by segment** on the card's Output tab: the tab opens showing only that fan-out's results (**One fan-out run**, × to show everything).
+
+Not being reached from one segment isn't the same as being gone: a service only ever seen from the server VLAN that a guest-network scan doesn't find shows as **Not reached from this segment** in its history and doesn't get *not seen*. It's *not seen* when a segment that used to reach it no longer does. The asset dialog shows **Seen from** (each segment, reached or not) when more than one segment has looked, and each History line names the segment.
+
+### Segmentation rules and findings
+
+**Segmentation rules** (above the matrix) say what a segment must not reach: a name, the segment, a type, a scope group (or any), optional `where` terms, and a severity, e.g. "Management from the guest network: Guest must not reach services in Management, high". When a run from that segment reaches a matching asset, Castor records a **finding**: a vulnerability asset (tool `segmentation`, the rule's severity, titled "*rule*: *segment* reaches *asset*") that affects it. Findings go to the feed ("Found 1 vulnerability"), fire triggers on new vulnerabilities, and go into reports like any other. Rows that break a rule come first in the matrix, marked with the rule. **Check now** applies the rules to what runs already saw (after you add or change a rule). Over the API and MCP: `reachability`, `get_segmentation`, `set_segmentation`, `check_segmentation`.
 
 ## Evidence: screenshots, certificates, headers
 
