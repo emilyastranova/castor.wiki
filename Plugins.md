@@ -82,6 +82,10 @@ A plugin can also add actions to the **library** (from Castor 1.4): its manifest
 
 Admins can cap how often a plugin's library actions run (from every card and playbook together) with **Rate limit** on its page in Settings → Plugins, which also lists them. When the plugin is removed, its library actions go, and cards that used them become manual cards. `shodan-enrich` 1.2.0 in castor-plugins has one: **Shodan host lookup**.
 
+### Tools for AI assistants
+
+A plugin can add tools to Castor's [MCP server](MCP-Server), so an assistant connected to Castor can use what the plugin does as a tool of its own (look an address up, open a ticket). Installing (or updating) shows them under **It adds tools for AI assistants**, each marked as only reading, changing or removing things; an update that adds one marks it **New** and asks again, and until it's approved the new tool isn't offered. Assistants see them as `<plugin id>__<tool>`, only while the plugin is on and only in its projects (they say which project to run in). They run as the person the assistant acts for: a read-only tool needs read access to the project, any other tool someone who can change it (and a token with `projects:write`). The plugin's rate limit counts them, calls that change things show in the project's timeline, and the assistant is told to treat the plugin's answer as data, not instructions.
+
 ## Unrestricted plugins
 
 Almost every plugin is sandboxed. A few need what a sandbox can't give, like Watch folder reading a folder on the server; those say `runtime: unrestricted`, and run with **full access to the Castor server**: its files (configuration, the database password, the vault key, every project's data), its programs and any network. Castor can't limit or watch what one does, so:
@@ -226,6 +230,28 @@ ctx.actions.on("crack", async (run) => {
 ```
 
 Library actions and button actions share one set of ids, and `<plugin id>-<action id>` has to fit in 63 characters. A plugin with library actions should say `castor: ">=1.4"`; older Castors refuse the manifest.
+
+### MCP tools
+
+```yaml
+mcp_tools:
+  - name: shodan_host                     # assistants see it as <plugin id>__shodan_host
+    description: What Shodan knows about an address.
+    read_only: true                       # otherwise it needs someone who can change the project
+    input_schema: { type: object, properties: { ip: { type: string } }, required: [ip] }
+    timeout_seconds: 60
+```
+
+```ts
+ctx.mcp.on("shodan_host", async (call) => {
+  // call.args (check them), call.user, call.project, call.settings
+  const ip = String(call.args.ip ?? "");
+  if (!ip) throw new CastorError("ip: an address");
+  return await lookUp(ip);                // text or JSON: the tool's answer
+});
+```
+
+`project_id` is Castor's (it's added to the tool's inputs); a thrown `CastorError` is a failed call. Register handlers in `activate`.
 
 ### Events
 
