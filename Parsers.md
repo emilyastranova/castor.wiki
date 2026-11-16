@@ -38,7 +38,8 @@ Built-ins are Python in [`parsers.py`](https://github.com/emilyastranova/castor/
 | `nmap.hosts` | `list<host>` | nmap XML (`-oX`) | `include_down` (default `true`): keep hosts nmap reported as down |
 | `nmap.services` | `list<service>` | nmap XML (`-oX`); `version` joins version and extra info | `include_closed` (default `false`): also keep closed and filtered ports (`open\|filtered` counts as open) |
 | `ffuf.results` | `list<url>` | ffuf JSON (`-of json`) | `status` (list of codes; empty keeps everything) |
-| `httpx.results` | `list<url>` | httpx JSON lines (`-json`), with title, content type and technologies; failed probes skipped | `status` (list of codes; empty keeps everything) |
+| `httpx.results` | `list<url>` | httpx JSON lines (`-json`), with title, content type, technologies, final URL and favicon hash (`-favicon`); failed probes skipped | `status` (list of codes; empty keeps everything) |
+| `gowitness.results` | `list<url>` | gowitness JSON lines (`--write-jsonl`): status, title, technologies, final URL, certificate, headers and the screenshot's file name (kept on the URL asset as evidence); default ports dropped | `status`, `with_screenshot` (only pages it took a picture of) |
 | `netexec.smb` | `list<smb_host>` | NetExec SMB stdout (colour codes stripped) | `signing_only` (default `false`): only hosts with signing disabled; `unique` (default `true`): drop repeated hosts |
 | `lines` | `list<string>` | any text, one value per non-empty line (trimmed) | `match` (regex filter), `ignore_case` (default `false`), `unique` (default `false`) |
 | `regex` | `list<string>` | every match of a pattern in any text | `pattern` (required), `group` (number or name, default `0` = whole match), `ignore_case` (default `false`), `unique` (default `true`) |

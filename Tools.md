@@ -112,6 +112,7 @@ At startup the server loads every `*.yaml` / `*.yml` in `CASTOR_TOOLS_DIR` (by d
 | `dnsx` | dnsx | image `docker.io/projectdiscovery/dnsx` | DNS resolution and record lookups |
 | `ffuf` | ffuf | recipe on `docker.io/secsi/ffuf` | Adds SecLists' `common.txt` at `/usr/share/wordlists/common.txt` |
 | `httpx` | httpx | image `docker.io/projectdiscovery/httpx` | Live web servers with status, title and technologies |
+| `gowitness` | gowitness | image `docker.io/leonjza/gowitness` | Screenshots web pages with headless Chrome, with their certificates and headers |
 | `netexec` | NetExec | recipe on `docker.io/library/python:3.13-slim-bookworm`, or host | Pinned to a commit on main; host check `command -v nxc` |
 | `nmap` | Nmap | image `docker.io/instrumentisto/nmap` | Alpine, has `/bin/sh` |
 | `nuclei` | Nuclei | image `docker.io/projectdiscovery/nuclei` | Downloads its templates on the first run of each job |

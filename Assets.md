@@ -35,7 +35,7 @@ After a job's outputs are parsed, results of these parsers are recorded in the c
 | `nmap.hosts` | Each host that's up (address, first hostname), and a domain for each hostname, linked to it |
 | `nmap.services` | Each open port as a service, linked to its host (created if needed) |
 | `netexec.smb` | The host with its name, domain, OS, SMB signing and SMBv1, and an SMB service (port 445 unless given) |
-| `ffuf.results`, `httpx.results` | Each URL (with httpx's web server and technologies), linked to a host already known by that URL's hostname |
+| `ffuf.results`, `httpx.results`, `gowitness.results` | Each URL (with its status, title, web server, technologies, favicon hash and certificate), linked to a host already known by that URL's hostname; gowitness's screenshot, certificate and headers become its [evidence](#evidence-screenshots-certificates-headers) |
 
 A parser from the library (one you or the AI wrote) feeds assets too when its output type is `list<host>`, `list<service>`, `list<smb_host>` or `list<url>`: its results are mapped like the built-in of that type. See [Parsers](Parsers).
 
@@ -97,7 +97,7 @@ Every report is an **observation**: which source said what (a parser on a job an
 
 ## The Assets page
 
-**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has five tabs, **Inventory**, **Changes**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
+**Assets** in the navigation opens the current project's assets (`/projects/<id>/assets`). It has six tabs, **Inventory**, **Gallery**, **Changes**, **Suggested** (with the number waiting), **Relationships** and **Triggers**.
 
 The Inventory tab shows:
 
@@ -106,7 +106,7 @@ The Inventory tab shows:
 - **Import** and **Add**,
 - the filter box, then the table: with one type picked, a column per field of that type; with **All**, the type and a Details summary; then each asset's links and when it was last seen.
 
-Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, a file's **Downloaded copy**, its **Relationships**, **Triggered runs** and its **History** (see [One picture from many runs](#one-picture-from-many-runs)). An asset a run covered and didn't find shows **Not seen since …** at the top and a *not seen* tag in the table.
+Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, its **Evidence** (see below), a file's **Downloaded copy**, its **Relationships**, **Triggered runs** and its **History** (see [One picture from many runs](#one-picture-from-many-runs)). An asset a run covered and didn't find shows **Not seen since …** at the top and a *not seen* tag in the table.
 
 ### Filtering
 
@@ -154,6 +154,33 @@ Every run that reports assets adds to the same inventory, whichever card, playbo
 A failed or cancelled run says nothing, and parsing a run again doesn't record it twice. The asset stays in the inventory; the next run that sees it brings it back. The feed says "Didn't see 1 service it covered, seen before".
 
 **Changes tab.** Everything that changed in the project over a range (the last day, week, 30 or 90 days, or between two dates): new assets, changed values, what went unseen and what came back, grouped by day. Filter by type, scope group, the command that saw it and the agent it ran on, and by kind (**New**, **Changed**, **Not seen**, **Back**, each with its count). **CSV** downloads what's shown. The same is `GET /api/projects/<id>/assets/changes?since=…` and the MCP tool `asset_changes`.
+
+## Evidence: screenshots, certificates, headers
+
+Some tools capture more than text. A URL asset keeps what they captured as its **evidence**, with the card, run and agent it came from:
+
+- **Screenshots.** The newest is shown large in the asset dialog, with every earlier one listed beside it. Click one, or **Compare**, to see two side by side (pick either from the list; click a picture for full size).
+- **Certificate.** Subject, issuer, names, validity, protocol and cipher, as last seen. A new one is kept only when it differs.
+- **Response headers.** As last seen, kept again only when they change.
+- **Files** a parser said belong to the asset.
+
+Pictures and files stay when the card that took them is deleted.
+
+**Looks.** Each screenshot gets a perceptual hash, its *look*. Two screenshots of the same page match even when a clock or a session id on it changed. The URL's **Look** only changes when a new screenshot looks different, so:
+
+- its History and the **Changes** tab say **looks different** (Changes shows the before and after pictures);
+- a trigger can run on it: asset type URLs, **changes**, with the condition **Look** *changed*;
+- the earlier screenshot that looked different is marked *looks different* in the list.
+
+### The Gallery
+
+The **Gallery** tab shows every asset with a screenshot as a grid of its newest one, grouped by look: the same login page on 40 hosts is one group ("40 look alike"), and pages that look like nothing else come last, under **On their own**. Each picture shows its status code and title, and *not seen* if a later run didn't find it. Filter with the same words and `field:value` terms as the inventory (`status=200`, `title:login`, `tech:wordpress`), by scope group, or **Not seen**. Click a picture to open the asset.
+
+### GoWitness
+
+The built-in **gowitness screenshots** command (`gowitness-screenshots`, tool `gowitness`, image `docker.io/leonjza/gowitness`) loads each target in headless Chrome. Its `targets` are URLs, hosts or `host:port` pairs (bare hosts are tried over http and https on 80 and 443; an httpx probe's URLs work well). Its `pages` output (`gowitness.results`) records each page as a URL asset with its screenshot, certificate and headers. Default ports are left out, so `https://app:443` and httpx's `https://app` are one asset.
+
+A parser of your own can do the same: a `list<url>` row with `screenshot` (an artifact's name; write pictures under `{{ work }}/artifacts/`), `certificate`, `headers` or `files` keeps them as evidence. See [Commands](Commands).
 
 ## Relationships
 
@@ -217,7 +244,7 @@ A trigger runs a command or a playbook when an asset of some type is found or ch
 | --- | --- |
 | Name | e.g. "Sweep new hosts" |
 | When | an asset type, and **is found (new)**, **changes**, **is found or changes**, **gets a new relationship** (then the **Relationship**, e.g. "works on", and **With**, the other end's type) or **isn't seen any more** (a run that covered it didn't find it: a port that closed, a host gone quiet) |
-| Only if (all of these) | conditions on the asset's fields: is, is not, contains, is set, is empty, >, <, ≥, ≤ |
+| Only if (all of these) | conditions on the asset's fields: is, is not, contains, is set, is empty, >, <, ≥, ≤, and **changed** (this report changed it: **Look** changed is "the page looks different") |
 | Run | **A command** or **A playbook** from the library, with its arguments or inputs |
 | Guards | **Once per asset** (default on), **At most per hour** (default 20, up to 1000), **Enabled** |
 

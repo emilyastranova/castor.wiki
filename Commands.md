@@ -266,6 +266,7 @@ Shipped commands:
 | `ffuf-dir` | ffuf directory brute force | ffuf | `url`, `wordlist` | `paths` (ffuf.results) |
 | `http-security-headers` | HTTP security headers | curl | `url` | `missing` (regex) |
 | `httpx-probe` | httpx web probe | httpx | `targets` (list), `ports` | `urls` (httpx.results) |
+| `gowitness-screenshots` | gowitness screenshots | gowitness | `targets` (list), `threads`, `timeout` | `pages` (gowitness.results: screenshots on URL assets) |
 | `netexec-auth` | NetExec authenticated check (choose protocol) | netexec | `protocol`, `targets`, `use_dns`, `dns_server`, `kerberos`, `local_auth`; slot `creds` (credential) | `successes` (lines), `smb_hosts` (netexec.smb) |
 | `netexec-shares` | NetExec SMB shares | netexec | `targets`; slot `creds` (credential) | `accessible` (lines), `smb_hosts` (netexec.smb) |
 | `netexec-smb-auth` | NetExec SMB authenticated check | netexec | `targets`; slot `creds` (credential) | `smb_hosts` (netexec.smb) |
