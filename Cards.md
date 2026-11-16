@@ -122,7 +122,17 @@ If the command has variable slots (credentials, keys...), a variable picker belo
 
 - **Run** (or **Re-run** after a failure) saves any edited command, image or timeout first, moves the card into the active column if the project has one, and queues a job. It refuses while a job for the card is already queued or running.
 - Moving the card into the active column does the same when **Run when moved to In Progress** is on.
-- **Cancel** (header, phone bottom bar, or the console's stop button) cancels the active job.
+- **Cancel** (header, phone bottom bar, or the console's stop button) cancels the active job: it gets SIGTERM and five seconds to exit cleanly, then it's killed.
+
+### Services: runs until stopped
+
+Some commands keep running until someone stops them: a listener, a relay, a capture, a log tail. A library command says so with `service:` ([Commands](Commands#services-runs-until-stopped)); a typed command has **Runs until stopped** in its command form, with the stop signal and how long it gets to exit. A service has no timeout and uses the agent's service slots (`--max-services`), so it doesn't hold up other runs.
+
+While it runs, the card shows its state (Starting, Running, **Ready** once its output says it's up, Stopping), how it stops, and lines from its output it was told to watch for (its people are notified of each new one, up to 50 a run). Its parsed results update every few seconds, so assets follow it live.
+
+- **Stop** asks it to quit the way it's built to: its stop signal (SIGTERM, or e.g. SIGINT for tools that exit cleanly on Ctrl+C), then up to its stop time to close its ports and finish writing, and only then a kill. A service stopped this way counts as done, whatever it exits with, and the card moves on like any finished run.
+- **Restart** stops it, then runs the card again.
+- **Force quit** cancels it (SIGTERM, five seconds, then a kill) if it won't stop.
 
 What happens next is on [Jobs and Output](Jobs-and-Output).
 

@@ -217,6 +217,22 @@ command: |
   testssl.sh --quiet --jsonfile {{ work }}/artifacts/testssl.json {{ target }}
 ```
 
+### Services: runs until stopped
+
+A command that keeps running until someone stops it (a listener, a relay, a capture, a log tail) says so with `service:`:
+
+```yaml
+service:
+  stop_signal: INT        # how it's built to stop: TERM (default), INT, HUP, QUIT, USR1, USR2
+  stop_timeout: 10        # seconds to exit and free its ports before it's killed
+  ready: "listening on"   # output that means it's up
+  watch:                  # lines worth telling the card's people about
+    - { match: 'connection from (\S+)', say: A client connected }
+  parse_every: 15         # how often its outputs are parsed while it runs
+```
+
+It has no timeout, uses the agent's service slots, is parsed while it runs, and stops gracefully from its card (see [Services on cards](Cards#services-runs-until-stopped)). In a container it runs with `--init` so the stop signal reaches the program; keep a service to one command (no pipelines) so the right process gets it.
+
 ## The Library page
 
 **Library** in the navigation rail is where commands and [tools](Tools) live together. Each tool is a folder, and the commands that name it are its rows. Commands that give an `image` or nothing are in a last folder, **Images and shell**. A folder header shows how ready the tool is on the connected agents.

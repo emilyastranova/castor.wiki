@@ -52,6 +52,7 @@ Every flag can also come from an environment variable, which is handy in contain
 | `--default-image` | `CASTOR_AGENT_DEFAULT_IMAGE` | `docker.io/library/alpine:latest` | Image for a job that needs a container but names none. |
 | `--tags` | `CASTOR_AGENT_TAGS` | empty | Comma-separated tags cards can target. |
 | `--max-concurrency` | `CASTOR_AGENT_MAX_CONCURRENCY` | `1` | How many jobs it runs at once (at least 1). |
+| `--max-services` | `CASTOR_AGENT_MAX_SERVICES` | `4` | How many services (jobs that run until stopped: listeners, relays, captures) it runs at once, besides those jobs; 0 for none. |
 | `--workdir` | `CASTOR_AGENT_WORKDIR` | a temp directory | Parent directory of the per-job directories. |
 | `--network` | `CASTOR_AGENT_NETWORK` | `host` | Container network mode passed as `--network`. |
 | `--run-arg` | (none) | none | Extra argument for `<runtime> run`. Repeat it for several. |
