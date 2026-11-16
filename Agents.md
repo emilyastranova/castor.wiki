@@ -226,6 +226,20 @@ Container ways are preferred over the host when the agent has a runtime. The pre
 
 Never add tools to the agent's own image; that's what tool environments are for.
 
+## Agents from a plugin
+
+Plugins can reach machines a system already manages, such as Salt minions, Puppet nodes or a cloud's machines. With one installed, admins see **Add from a plugin** on the Agents page:
+
+1. Pick the agent type (e.g. **Salt minion**). It shows how many of its machines are agents already, and if its system didn't answer, why.
+2. Castor asks the plugin which machines it reaches now. Filter them by name, OS or tag, and tick the ones to bring in. Ones that are already agents are greyed out.
+3. Add **tags** of your own on top of the ones their system gives them (Salt grains such as `os:Ubuntu` and `roles:web`), and choose which **projects** they may run.
+
+Each machine is an agent like any other, so everything that applies to agents applies to it: cards pick it by name or tag, **Run on every agent with a tag** includes it, project limits apply, and output, results, artifacts, cancel, playbooks and network segments work the same way. Its card shows its hostname, the agent type and the plugin. The system's tags are refreshed every few minutes, and the ones you added stay.
+
+A machine is online while its plugin runs and lists it. If the plugin is turned off, stops or crashes, or the machine leaves its system, it goes offline, and jobs running on it then are lost. If the system doesn't answer, the card says **System: not answering** with the reason. **Forget agent** removes one from Castor; the machine itself is untouched.
+
+How a job reaches the machine is up to the plugin. With **SaltStack minions**, it's `cmd.run_all` through the Salt master's API, in a directory of its own, with variables passed as environment (never in a command line). Output comes when the job ends, and cancel kills the Salt job. A command's tool is checked on the minion, and installed there if you turned that on.
+
 ## SSH hosts
 
 An SSH host works the other way around: the Castor server connects to the machine over SSH, so nothing is installed on it and it doesn't need to reach the server. It appears on the Agents page next to the other agents, with tags and slots, and cards are dispatched to it the same way.

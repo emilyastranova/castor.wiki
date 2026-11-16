@@ -86,6 +86,10 @@ Admins can cap how often a plugin's library actions run (from every card and pla
 
 A plugin can add tools to Castor's [MCP server](MCP-Server), so an assistant connected to Castor can use what the plugin does as a tool of its own (look an address up, open a ticket). Installing (or updating) shows them under **It adds tools for AI assistants**, each marked as only reading, changing or removing things; an update that adds one marks it **New** and asks again, and until it's approved the new tool isn't offered. Assistants see them as `<plugin id>__<tool>`, only while the plugin is on and only in its projects (they say which project to run in). They run as the person the assistant acts for: a read-only tool needs read access to the project, any other tool someone who can change it (and a token with `projects:write`). The plugin's rate limit counts them, calls that change things show in the project's timeline, and the assistant is told to treat the plugin's answer as data, not instructions.
 
+### Agents from a plugin
+
+A plugin can add a kind of agent: machines a system it talks to already manages, such as Salt minions or Puppet nodes. Installing it shows **It runs jobs on machines it reaches**, with each agent type. Then, on the Agents page, **Add from a plugin** lists the machines the system reaches now. Tick the ones to bring in, with tags and the projects they may run. Each becomes an agent, and cards and playbooks run on it through the plugin. See [Agents](Agents#agents-from-a-plugin). The official one is **SaltStack minions**.
+
 ## Unrestricted plugins
 
 Almost every plugin is sandboxed. A few need what a sandbox can't give, like Watch folder reading a folder on the server; those say `runtime: unrestricted`, and run with **full access to the Castor server**: its files (configuration, the database password, the vault key, every project's data), its programs and any network. Castor can't limit or watch what one does, so:
@@ -125,7 +129,7 @@ Castor runs each plugin with [Deno](https://deno.com) and none of Deno's permiss
 | | A sandboxed plugin |
 | --- | --- |
 | This server's files | Can't read or write any (it gets an action's file only through Castor, in chunks) |
-| Network | None, or only the exact hosts its manifest names (`network:`), which you approve at install; an update that adds one asks again |
+| Network | None, or only the exact hosts its manifest names (`network:`), which you approve at install; an update that adds one asks again. A plugin for a system whose address only you know (a Salt master) can instead reach the host you type into one of its settings: the review lists it as "the host you set in …" |
 | Programs, environment, native code | None |
 | Imports | Only files in its own folder and Castor's SDK; Castor checks the plugin's imports before each start and refuses one that reaches outside. No remote or npm imports: a plugin ships what it needs |
 | Castor | Only through its own account: a fresh token each start, with exactly the approved permissions, seeing only its projects. It can never call sign-in, tokens, plugins or MCP endpoints, administer Castor, or act as the person who ran it |
@@ -252,6 +256,39 @@ ctx.mcp.on("shodan_host", async (call) => {
 ```
 
 `project_id` is Castor's (it's added to the tool's inputs); a thrown `CastorError` is a failed call. Register handlers in `activate`.
+
+### Agent types
+
+```yaml
+agent_types:
+  - name: minion
+    label: Salt minion
+    description: Minions that answer the Salt master.
+    icon: grain                 # a Material Symbols name
+    containers: false           # true: its machines can run container jobs too
+    max_concurrency: 2          # jobs at once per machine, to start with
+    refresh_minutes: 10         # how often Castor asks for the machines (and their tags)
+settings:
+  - { name: api_url, label: Salt API URL, type: text, required: true, network: true }   # it may reach this host
+```
+
+```ts
+ctx.agents.on("minion", {
+  // The machines it reaches now. `id` must stay the same; tags go on the agent (and are refreshed).
+  list: async () => [{ id: "web01", name: "web01", hostname: "web01.lab", os: "Ubuntu 24.04", tags: ["roles:web"] }],
+  // One job on one machine (io.machine).
+  async run(job, io) {
+    // job.command, job.env and job.files (variables' values: give them to the machine without putting
+    // them in a command line, and remove the files afterwards), job.timeoutS, job.tool, job.artifacts
+    io.log("some output\n");                       // or io.log(text, "stderr")
+    await io.artifact("scan.xml", bytes);           // files the job made (job.artifacts says which)
+    if (io.signal.aborted) return { exitCode: null, error: "cancelled" };   // someone cancelled it
+    return { exitCode: 0 };                         // or { exitCode: null, error: "why it couldn't run" }
+  },
+});
+```
+
+Castor connects each machine an admin brings in as an agent while the plugin runs and lists it, and takes them offline when the plugin stops. Jobs that were running then are lost, as when any agent disconnects. Output goes through Castor, which masks secrets. A job's tool comes whole (`job.tool`: its image, build recipe, host check and install), and how to provide it is up to the plugin: check and install it, or fail the job saying what's missing.
 
 ### Events
 
