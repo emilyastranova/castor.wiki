@@ -121,6 +121,23 @@ At startup the server loads every `*.yaml` / `*.yml` in `CASTOR_TOOLS_DIR` (by d
 | `testssl` | testssl.sh | image `docker.io/drwetter/testssl.sh` | TLS/SSL configuration and certificate checks |
 | `trivy` | Trivy | image `docker.io/aquasec/trivy` | Downloads its vulnerability database on each job |
 
+## Network routes
+
+A tool says how it takes a [network route](Routes) in a `route:` block, and Castor picks the best way it has for each run:
+
+```yaml
+route:
+  proxy: "-proxy {url}"   # its own proxy flag; {url} is the route's local end ({hostport}: without the scheme)
+  scheme: http            # what that flag and the proxy variables speak: socks5h (default), socks5, socks4a, http
+  env: true               # it honours ALL_PROXY / HTTPS_PROXY / HTTP_PROXY
+  hook: true              # dynamically linked, so proxychains works (Python tools, nmap…)
+  flags: "-sT -Pn"        # added wherever it's routed
+  only: [native, hooked]  # the only ways that give true answers (a port scanner, a DNS tool)
+  unroutable: "why"       # it can't go through a route at all
+```
+
+The flags go where a command says `{{ route }}`, which is empty when the card isn't routed: `nmap {{ route }} -sV -p {{ ports }} …`. A command can have its own `route:` block that overrides its tool's. A tool with no block still works in a container: the job joins the route box's network, where every connection goes through the route. The built-in tools say what they take (httpx, nuclei, ffuf, subfinder and dnsx their proxy flag; curl its flag and the variables; nmap, NetExec and ssh-audit proxychains).
+
 ## Writing your own: masscan
 
 masscan has no image you'd want to trust blindly, but Debian packages it. This example builds it from a recipe, falls back to a host install, and adds a command and a parser so the results land as services.

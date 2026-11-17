@@ -136,6 +136,10 @@ While it runs, the card shows its state (Starting, Running, **Ready** once its o
 
 What happens next is on [Jobs and Output](Jobs-and-Output).
 
+### Network route
+
+**Network route** (under the agent) sends the card's runs through a [route](Routes): the project's default, **Direct**, or a route of the project. Under it, Castor says how the runs would go through it (the tool's proxy flag, proxy variables, proxychains, or everything in its container's network), or why they can't, before you run anything. Each run shows the route it took above its output.
+
 ### Asking before each run
 
 Some runs change things outside Castor: posting to a customer's chat, opening tickets in their tracker, emailing someone. A definition that says `confirm: true` (see [Commands](Commands)), or a card with **Ask before each run** turned on, makes every run wait for a person first:

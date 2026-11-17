@@ -114,6 +114,10 @@ A limited agent:
 
 Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent`, `create_agent_token`, `add_ssh_host` and `update_ssh_host` (a list limits the agent; null lets it run any project's jobs).
 
+### Network route
+
+An agent that only gets out through a jumpbox or a proxy can be given a [route](Routes): **Network route** under **Edit agent** (admins). Everything it runs goes through it, and a card's own route is chained after it. Over the API and MCP it's `route` on `update_agent`. SSH hosts and plugin machines can't take one.
+
 ### Network segment (vantage point)
 
 Where an agent sits on the network matters as much as what it runs: the same scan from the server VLAN and from the guest Wi-Fi should see different things. An admin sets **Network segment** under **Edit agent** (free text, e.g. "VLAN 20 / user LAN"; empty means not said). Its card then shows **Segment**.

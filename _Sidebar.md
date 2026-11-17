@@ -3,6 +3,7 @@
 **Running Castor**
 - [Installation](Installation)
 - [Agents](Agents)
+- [Routes](Routes)
 - [Configuration](Configuration)
 - [Security](Security)
 - [Single Sign-On](Single-Sign-On)

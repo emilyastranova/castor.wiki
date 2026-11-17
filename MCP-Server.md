@@ -59,6 +59,12 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `reconnect_ssh_host` | Try to connect now | `POST /api/ssh-hosts/{host_id}/reconnect` | `admin` |
 | `accept_ssh_host_key` | Trust a changed host key (the host's or a jump host's) | `POST /api/ssh-hosts/{host_id}/accept-host-key` | `admin` |
 | `remove_ssh_host` | Disconnect and forget an SSH host | `DELETE /api/ssh-hosts/{host_id}` | `admin` |
+| `list_routes` | Network routes you can use: the chain, each hop's address, user and host key fingerprint, the last test and where they're up now | `GET /api/routes` | `routes:read` |
+| `create_route` | Make a route from hops (SSH, SOCKS5, SOCKS4, HTTP proxy); secrets are write-only, `generate_key` returns the public key to authorize | `POST /api/routes` | `routes:write` |
+| `update_route` | Change a route; send kept hops with their `id` to keep their secrets | `PATCH /api/routes/{route_id}` | `routes:write` |
+| `test_route` | Bring a route up on an agent and try it hop by hop, and a target beyond it | `POST /api/routes/{route_id}/test` | `routes:write` |
+| `accept_route_host_key` | Trust an SSH hop's changed host key (only once a person has checked it) | `POST /api/routes/{route_id}/hops/{hop_id}/accept-host-key` | `routes:write` |
+| `plan_route` | How a card would go through a route, or why it can't, before running it | `POST /api/routes/plan` | `routes:read` |
 | `get_ssh_config` | The SSH config, its warnings and each host's route | `GET /api/ssh-config` | `admin` |
 | `check_ssh_config` | Check a config without saving it | `POST /api/ssh-config/check` | `admin` |
 | `save_ssh_config` | Replace the SSH config (every SSH host reconnects) | `PUT /api/ssh-config` | `admin` |
