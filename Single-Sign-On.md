@@ -72,6 +72,26 @@ With **Link to an existing account with the same email** on, someone signing in 
 
 Only admins set emails, in **Settings → Users**, and each email can belong to one account. Letting people choose their own would let someone claim a colleague's sign-on.
 
+## The sign-in button
+
+Each provider's button can look like its brand. In the provider's settings, **Its button** shows a live preview:
+
+- **Words**: what the button says; empty is "Continue with *name*", and `{name}` stands for the provider's name.
+- **Style**: Castor's look (follows the theme), **Filled with a colour**, or **Outlined in a colour**. Pick the colour with the swatch or type it as `#rrggbb`. On a filled button the words' colour is worked out (white when it's readable, else black) unless you set one. The editor warns when a colour would be hard to read on light or dark themes.
+- **Logo**: a Material Symbols **icon** (by name: `key`, `shield_person`, `badge`…), **a square logo** before the words, **a wordmark** (a horizontal logo instead of the words; the words are still what screen readers say), or **words only**. Logos are SVG, PNG, WebP, JPEG or GIF up to 512 KB, uploaded once the provider is added; a second one for dark themes is optional. They're served to the sign-in page publicly, and with a policy that lets nothing in them load or run.
+
+With more than one provider, the arrows on **Settings → Sign-on** set the order of the buttons.
+
+### The sign-in page
+
+Under **The sign-in page** on **Settings → Sign-on**:
+
+- **Message**: a line or two over the buttons ("Sign in with your Acme account. Trouble? Ask the service desk.").
+- **Go straight to**: people are sent to that provider without seeing the sign-in page at all. The page still shows after someone signs out (so they aren't signed straight back in), when sign-on comes back with an error, and at `/login?local`, so there's always a way to another provider or a password.
+- **Tuck the password form behind "Sign in with a password"**: the buttons come first, and the form opens from a link (it's always open when there's no provider to offer).
+
+Over the API: `branding` on `/api/sso-providers` (`label`, `style`, `color`, `text_color`, `logo`, `symbol`), `PUT`/`DELETE /api/sso-providers/{id}/logo?variant=light|dark`, `POST /api/sso-providers/order`, and the settings `sso_redirect`, `sign_in_message` and `password_form`.
+
 ## Turning password sign-in off
 
 In **Settings → Sign-on**, **Password sign-in** can be turned off, so people sign in only through a provider. To make sure nobody gets locked out, Castor allows it only when:
