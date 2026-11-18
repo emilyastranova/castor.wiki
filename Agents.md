@@ -83,6 +83,7 @@ Once every agent has a token, set `CASTOR_ALLOW_SHARED_AGENT_SECRET=false` on th
 The dispatcher runs whenever a job is queued, an agent connects, or a job finishes, and also every `CASTOR_DISPATCH_INTERVAL` seconds (5 by default). It walks queued jobs oldest first. An agent is a candidate for a job only if all of these hold (`dispatcher.agent_matches`):
 
 1. **It may work for the job's project**: an agent limited to some projects only takes theirs (see below).
+1. **It may work for the job's person**: an agent limited to some people only takes their work (see below).
 2. **It has a free slot**: fewer running jobs than its max concurrency.
 3. **Interactive jobs** go only to agents that support a terminal (any POSIX agent; not Windows).
 4. **Runtime:**
@@ -113,6 +114,21 @@ A limited agent:
 - is only listed, for people who aren't admins, if it may work in one of their projects.
 
 Its card on the Agents page shows **Projects**: "Any project", the projects' codenames, or **None (runs nothing)**. Only admins set the limit, or the enrollment token does; an agent can't change its own. When a project is deleted it leaves every agent's list, and an agent that was limited to only that project then runs nothing, rather than becoming free to run anything. Over the API and MCP it's `project_ids` on `update_agent`, `create_agent_token`, `add_ssh_host` and `update_ssh_host` (a list limits the agent; null lets it run any project's jobs).
+
+### Limiting an agent to some people
+
+By default anyone's work can go to an agent. To keep one for some people (a box with access only a few should use, say, or a team's own machine), an admin chooses **Only some people** under **Who can use it** in **Edit agent** and ticks people and groups. A group counts everyone in it, so people joining or leaving the group are covered as they change. Admins can always use every agent. With **Only some people** chosen and nobody ticked, only admins can.
+
+Whose work a job is:
+
+- a card someone runs, moves to In Progress or retries is theirs;
+- a playbook step counts as the person who started the run, even when it starts later, after an earlier step;
+- a trigger's run counts as whoever made the trigger;
+- a plugin's work never goes to an agent limited to some people (its account can't be added).
+
+Someone else's job doesn't go to the agent: it stays **queued** until someone who may use it runs it, or the agent's list changes. Running a card on every agent with a tag, or a playbook once per agent, leaves the agent out for people who may not use it. The agent pickers on cards, New card and Run playbook only offer agents you may use; a card already set to one that isn't yours says so under **Agent**. The agent stays on the Agents page for everyone, with a **For** line: its people for those who may use it, "Only some people, not you" for the others.
+
+Over the API and MCP it's `people` on `update_agent`: `{users: [user ids], groups: [group ids]}`, or null for everyone. MCP servers that run on an agent (Settings → MCP servers) aren't limited by people: admins set those up for projects.
 
 ### Network route
 
