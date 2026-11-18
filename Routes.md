@@ -26,6 +26,12 @@ Admins with [SSH hosts](Agents#ssh-hosts) can click **From an SSH host**: its ju
 - **Seen from (vantage point)**: what jobs through the route find is recorded as seen from here (the route's name if empty), so [Assets → Reachability](Assets#reachability-what-each-segment-reaches) compares routes the way it compares agents' segments.
 - **Projects**: the projects whose cards, runs and defaults may use it. A route reaches into a client's network, so keep it to theirs. Only admins make routes for every project.
 
+### Which agents can use it
+
+A proxy is often only reachable from some agents: the one on the client's VPN, the one in that network segment. **Any agent** (the default) lets every agent use the route. **Only some agents** limits it to the agents you pick, and to agents with any of the tags you give (**Agents tagged**), so tag the boxes on the VPN `vpn-acme` and new ones are covered when they get the tag. The line below says which agents that comes to now.
+
+Jobs on the route then only go to those agents: a card's runs, the steps of a playbook run, an HTTP action's sending agent, and **Every agent tagged …** cards and runs, which start only on the agents the route works from. A card's **Agent** list (and **Run playbook**'s) offers only those agents. A card set to an agent the route doesn't work from says so under **Agent** and waits until that changes. **Test it** picks one of them, and an agent's own route has to be one it may use. Renaming an agent tag renames it in routes too.
+
 ## Testing it
 
 **Test it** has an agent bring the route up and try it hop by hop. The chain shows each hop's time, or the hop where it breaks and why: *it refused the key for ops*, *timed out connecting*, *couldn't reach 10.0.0.5:1080 from there: connection refused*. **Then reach** tries a `host:port` beyond the last hop too. The result stays on the route, and its line in the list says how it's doing: up on which agents and with how many jobs, broken at which hop, or when it last worked.
@@ -74,6 +80,6 @@ An [HTTP action](HTTP-Actions) card with a route is sent through an agent that c
 
 ## Over the API and MCP
 
-`/api/routes` lists, makes, changes and deletes routes; `POST /api/routes/{id}/test` tests one; `POST /api/routes/plan` says how a card would go through one. Cards, playbook runs and agents take `route`. Tokens need `routes:read` or `routes:write`. The [MCP server](MCP-Server) has `list_routes`, `get_route`, `create_route`, `update_route`, `delete_route`, `route_usage`, `test_route`, `accept_route_host_key`, `route_from_ssh_host` and `plan_route`, and `route` on `create_card`, `update_card`, `run_playbook` and `update_agent`.
+`/api/routes` lists, makes, changes and deletes routes (`agents`: `{ids, tags}` limits which agents use it, `null` lets any); `POST /api/routes/{id}/test` tests one; `POST /api/routes/plan` says how a card would go through one. Cards, playbook runs and agents take `route`. Tokens need `routes:read` or `routes:write`. The [MCP server](MCP-Server) has `list_routes`, `get_route`, `create_route`, `update_route`, `delete_route`, `route_usage`, `test_route`, `accept_route_host_key`, `route_from_ssh_host` and `plan_route`, and `route` on `create_card`, `update_card`, `run_playbook` and `update_agent`.
 
 Routes travel in [exports](Import-and-Export): their passwords and keys only under a passphrase.
