@@ -7,6 +7,7 @@
 - [Configuration](Configuration)
 - [Security](Security)
 - [Single Sign-On](Single-Sign-On)
+- [Branding](Branding)
 - [Troubleshooting](Troubleshooting)
 
 **Using Castor**

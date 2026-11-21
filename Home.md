@@ -38,6 +38,7 @@ architecture and the playbook authoring spec.
 - [Agents](Agents): installing, tokens, tags, runtimes, host jobs
 - [Configuration](Configuration): every setting, environment and in-app
 - [Security](Security): roles, the vault, what never leaves the server, hardening
+- [Branding](Branding): your company's name and logos on the sign-in page, the rail, tabs and exports
 - [Troubleshooting](Troubleshooting): symptoms, causes and fixes
 
 **Using Castor**
