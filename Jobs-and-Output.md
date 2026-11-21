@@ -132,6 +132,18 @@ A parse error never changes the job's status; it shows on that output. When the 
 
 Nothing is added to the library without a person choosing it. In a playbook, a step whose output couldn't be read can pause for a decision, or with `on_failure: ai` use the draft by itself. See [Parsers](Parsers) and [AI](AI).
 
+## Parsing output you bring in
+
+Output you didn't get from a run (something you ran by hand, pasted into a comment, or did in a [shell card](Cards#shell-cards)) can be parsed like a run's:
+
+- **Parse output…** in a card's menu (paste it), the `{}` button on a comment (its code blocks, when it has any), **Parse its output…** on a timeline post, or the `{}` button on a finished run's console (all of it, or the selected text).
+- Castor tries every parser on it and lists the ones that read something, the ones that know the format first, with how many results each reads and the first one; the general ones (one per line, the whole text) come after. Pick one, **Another parser**, or **Have the AI draft a parser**.
+- It becomes a run on the card ("Output from a comment, brought in …"): its results show in Output, become the project's assets and relationships, and compare with the card's other runs. A timeline post asks which card, or makes one. A manual card gets an Output tab once it has one.
+- With the AI, the run is brought in unread and the AI drafts a parser for it, as in [When a parser can't read the output](#when-a-parser-cant-read-the-output): **Use it** reads it, **Keep in the library…** keeps the parser for next time.
+- A run brought in this way never marks assets as gone: a pasted part isn't a whole scan.
+
+Over the API and MCP: `POST /api/parsers/try` (`try_parsers`) and `POST /api/tasks/{id}/manual-runs` (`parse_output`).
+
 ## Assets from results
 
 Results of the nmap, NetExec SMB, ffuf and httpx parsers (and library parsers of the same types) are also recorded as the project's assets. See [Assets](Assets).

@@ -12,6 +12,10 @@ A card is one piece of work on a project's board. A **manual** card (a "human ta
 
 You can change a card's kind later with **Convert to command** / **Convert to human task** in the card menu (not for run or step cards).
 
+### Shell cards
+
+For when you know what you want to do but not yet which commands: **New card → Shell**, pick an agent (and an image if you want the shell inside one), and **Open a shell**. The card is made, started (In Progress) and opened on a terminal you're already typing in: bash where the agent has it (a login shell, so your profile and aliases load), else sh, in the run's own folder, through the card's network route if it has one. It runs until you type `exit` or stop it; closing the browser leaves it running, and anyone who can change the project can **Take control** of it again. It never alerts for "waiting for input", since a shell always sits at its prompt, and leaving it counts as succeeded whatever your last command returned. Files you leave in `artifacts/` come back with the run, and what it printed can be parsed afterwards ([Parsing output you bring in](Jobs-and-Output#parsing-output-you-bring-in)). **Open a shell** starts a new one each time; **Make it a shell** / **Make it a command again** in the card menu switches a command card.
+
 ## Creating a card
 
 **New card** in the board header (a **+** button on phones), or the **+** on a column, opens the New card dialog. Pick **Human task** or **Command**, then fill in:
