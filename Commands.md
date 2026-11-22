@@ -84,7 +84,7 @@ There is no timeout key: a card sets its own **Timeout (s)** in the card dialog.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `name` | | Letters, digits and underscores, not starting with a digit. Unique within the command, and not the same as a `vars` slot. |
-| `type` | `string` | `string`, `number`, `boolean` or `list`. (`varset` exists only for playbook inputs; commands take variable sets through `vars`.) |
+| `type` | `string` | `string`, `number`, `boolean`, `list` or `text` (several lines: a playbook, extra vars; one word on the command line). (`varset` exists only for playbook inputs; commands take variable sets through `vars`.) |
 | `description` | `""` | Help text on the card form. |
 | `required` | `false` | The card can't be saved without a value (or a `default`). |
 | `default` | | Used when the card leaves the argument empty. |
@@ -124,6 +124,32 @@ A `string` or `list` argument can take a saved **target list** instead of typed 
 A linked list is expanded each time the card's command is rendered or the card runs (`command_library.apply_library`), so editing the list updates every card that uses it. A `list` argument gets the entries as separate values. A `string` argument gets them comma-joined. Each entry is still checked against the argument's `regex`. The nmap built-ins take an `exclude` list for exclusion lists. See [Variables and the Vault](Variables-and-the-Vault#target-lists).
 
 The same field can also take values from the project's assets (**From assets…** in the picker). See [Assets](Assets).
+
+### Input files (`inputs`)
+
+A command can get files before it runs (a playbook, an inventory, a config). Each is filled from the arguments as written (`{{ name }}`: no shell quoting, since it's a file; a list is one value per line), and the command refers to it as `{{ input.name }}`: the file's path, in the job's `.castor/inputs/` (removed after the job, never collected as an artifact).
+
+```yaml
+args:
+  - {name: playbook, type: text, required: true}
+  - {name: hosts, type: list}
+inputs:
+  - name: playbook
+    filename: site.yml
+    content: "{{ playbook }}"
+  - name: inventory
+    content: "[all]\n{{ hosts }}\n"
+command: ansible-playbook -i {{ input.inventory }} {{ input.playbook }}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `name` | Lowercase letters, digits and underscores; `{{ input.<name> }}` in the command line. |
+| `filename` | The file's name (default: the name), for tools that look at the extension. |
+| `content` | What's in it, with `{{ argument }}` placeholders. Never variable values (those stay in the environment). |
+| `executable` | Make it executable (a script). |
+
+A plugin's command can have its inputs filled by the plugin as the job is sent (see [Plugins](Plugins#hooks)): the [Ansible plugin](https://github.com/emilyastranova/castor-plugins/tree/main/plugins/ansible) builds an inventory from the project's assets that way. A run's **Output** shows the input files it was given, under **Input files**.
 
 ### Variable slots (`vars`)
 

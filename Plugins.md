@@ -312,6 +312,23 @@ ctx.events.on("asset.created", async (e) => {
 });
 ```
 
+### Hooks
+
+Hooks are decisions Castor asks your code for while it works, each with a deadline (`timeout_seconds`, 15 by default, at most 60). They only run for projects the plugin is on, for the plugin's own library items.
+
+```yaml
+contents: [commands, parsers]
+hooks:
+  - kind: job.prepare        # commands: [ids]; default all of the plugin's commands
+    timeout_seconds: 20
+  - kind: assets.map         # parsers: [ids]; default all of the plugin's parsers
+```
+
+- **`job.prepare`**, `ctx.hooks.on("job.prepare", (call) => …)`: just before one of your commands is sent to a machine, with the command's checked arguments (`call.args`), its input files as its definition filled them (`call.inputs`), the card, project and machine. Return `{inputs: {name: content}, env: {NAME: value}}`: input files (the [command's](Commands#input-files-inputs), or new ones) and plain environment (capitals, not `CASTOR_…`; secrets come from the vault). If it throws, misses its deadline, or the plugin is off or not in the project, the job fails with the reason rather than running without what it should get.
+- **`assets.map`**, `ctx.hooks.on("assets.map", (call) => …)`: after one of your parsers read a run, with what it read (`call.value`). Return `{assets, links}` as `ctx.assets.bulk` takes them; they're recorded as found by that run and parser. If it fails, the run's results stand and it's logged.
+
+The [Ansible plugin](https://github.com/emilyastranova/castor-plugins/tree/main/plugins/ansible) uses both: an inventory from the project's assets, and the facts hosts report as the project's hosts.
+
 ### Asset types and relationship kinds
 
 A plugin can add kinds of asset and of relationship, which then work like Castor's own: on the Assets page, in search, filters, the Relationships graph, triggers, command arguments and the MCP tools (`add_asset`, `link_assets`, `bulk_assets`).
