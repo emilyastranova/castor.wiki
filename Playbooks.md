@@ -189,6 +189,8 @@ Checked after a command step's job succeeds and its outputs are parsed. `outputs
 | `ask` | The step pauses (status `attention`) and everyone is notified. Its dependents wait for a person. |
 | `ai` | Pauses like `ask`, then the AI resolver decides, within the step's `ai` settings. Anything it may not do alone waits for a person with its suggestion shown. |
 
+Before `on_failure`, a step whose command says how to retry only what failed ([Commands](Commands#retrying-only-what-failed-retry_failed)) can do that by itself: `retry_failed: 2` runs it again up to twice with just what failed (an Ansible run's failed and unreachable hosts as its limit). The step's outputs are then the last attempt's. If a run failed before any host's result, `on_failure` applies at once. A step with `preview: true` (its command has a [preview](Commands#a-dry-run-first-preview)) waits for a person to approve the real run after its check run.
+
 The `ai` block on a step (all optional):
 
 | Key | Default | Meaning |

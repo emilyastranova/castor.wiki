@@ -278,6 +278,12 @@ What a job gets on the host:
 - **Artifacts:** a command's declared outputs and anything under `artifacts/` are copied back over SFTP to the card.
 - **Cancel** stops the job's whole process group (and its container). **Interactive jobs** get a terminal, so Take control works.
 
+### From an Ansible inventory
+
+**Agents → From an inventory** adds many SSH hosts at once from an Ansible inventory: paste it as INI (ranges like `web[01:03]` work), YAML, or what `ansible-inventory --list` prints. Castor reads how to reach each host (`ansible_host`, `ansible_port`, `ansible_user`, from the host and its groups) and nothing else; templated values aren't evaluated, and hosts reached some other way (WinRM, `local`) are skipped and say why. Pick the hosts, a name prefix, a username for hosts with none, and one key for them all (generated, or the one Ansible already signs in with); their groups become tags. With a generated key, Castor shows the line for `authorized_keys` and an `ansible … authorized_key` command that puts it on every host.
+
+A run that read an inventory offers the same on its Output (**Add its hosts**): the [Ansible plugin](Plugins)'s **Ansible inventory** command (a repository's inventory, static or dynamic) and the AWX plugin's **AWX inventory** action. Any command whose output named `inventory` is a list of `{name, host, port, user, groups}` rows does.
+
 ### Jump hosts and the SSH config
 
 To reach a host through a bastion, use **Agents → SSH config**. It is one config, shared by every SSH host, in the same format as `~/.ssh/config`:

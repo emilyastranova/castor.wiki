@@ -156,6 +156,8 @@ Some runs change things outside Castor: posting to a customer's chat, opening ti
 
 A card can't stop asking when its definition asks; turning **Ask before each run** off only stops the card's own asking.
 
+A command with a [dry run](Commands#a-dry-run-first-preview) asks this way too, after it: with **Check run first** on (or its definition's default), each run starts as a check run, and the real run waits for approval once it's done, with **Look at the check run** beside **Approve and run**. On the Output, the check run and any retry of what failed are labelled.
+
 ## Comments
 
 The Comments tab has an editor at the top and the thread below it, newest first.

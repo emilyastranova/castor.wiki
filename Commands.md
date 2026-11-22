@@ -75,6 +75,8 @@ outputs:
 | `command` | yes | | The shell template. `{{ arg }}` and `{{ slot.field }}` placeholders are filled in. Multi-line scripts work (`command: |`). |
 | `outputs` | no | `[]` | Files and stdout to collect and parse (below). |
 | `confirm` | no | `false` | A person approves each run before it starts ([Asking before each run](Cards#asking-before-each-run)), for commands and actions that change things outside Castor. |
+| `preview` | no | | A dry run before each real run, approved by a person ([A dry run first](#a-dry-run-first-preview)). |
+| `retry_failed` | no | | How to run again only what failed ([Retrying only what failed](#retrying-only-what-failed-retry_failed)). |
 | `kind` | no | `command` | `http` for an [HTTP action](HTTP-Actions), `mcp` for an [MCP action](MCP-Actions); `plugin` is written by plugins ([Plugins](Plugins#library-actions-on-cards-and-in-playbooks)). |
 
 There is no timeout key: a card sets its own **Timeout (s)** in the card dialog.
@@ -258,6 +260,32 @@ service:
 ```
 
 It has no timeout, uses the agent's service slots, is parsed while it runs, and stops gracefully from its card (see [Services on cards](Cards#services-runs-until-stopped)). In a container it runs with `--init` so the stop signal reaches the program; keep a service to one command (no pipelines) so the right process gets it.
+
+### A dry run first (`preview`)
+
+A command that can show what it would do without doing it (Ansible's check mode, Terraform's plan) gets a `preview:`, argument values over the card's for a preview run:
+
+```yaml
+preview:
+  label: Check run                  # what the card and the approval call it
+  args: {check: true, diff: true}
+  default: false                    # false: cards that turn "Check run first" on; true: every card unless it turns it off
+```
+
+Running the card starts the preview with those values (the card keeps its own). When it succeeds, the real run waits for approval, saying the preview is ready, with **Look at the check run** to read its output and results first; **Approve and run** sends the real run with the card's own arguments. A failed preview stops there. The card's switch (**Check run first**, named after the label) turns it on or off for that card; a [playbook](Playbooks) step has `preview: true|false`. A card run on every agent with some tags goes straight to the real runs.
+
+### Retrying only what failed (`retry_failed`)
+
+```yaml
+retry_failed:
+  output: results                         # one of its outputs: a list of rows
+  field: host                             # what names a failure in a row
+  where: {status: [failed, unreachable]}  # the rows that are failures
+  arg: limit                              # the argument that gets them (a list argument gets a list)
+  join: ","                               # how a text argument joins them
+```
+
+A finished run with failures shows **Retry what failed** on its Output, with what it found: it runs the card again with that argument set to only those (the card's own arguments stay), and no preview. A playbook step with `retry_failed: 2` does it by itself before its `on_failure` applies. Assistants have `retry_plan` and `retry_failed` ([MCP Server](MCP-Server)).
 
 ## The Library page
 

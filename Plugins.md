@@ -233,6 +233,8 @@ ctx.actions.on("crack", async (run) => {
 });
 ```
 
+When what the action did went wrong outside Castor (a job on another system that failed), return `{message, output, error}`: the card's job fails with `error`, and its `output` is still read by the parsers. A library action can also have `preview`, `retry_failed` and `confirm`, as a [command](Commands#a-dry-run-first-preview) does; the AWX plugin's job template action uses all three ways. Plugins that use these say `castor: ">=1.16.1"`.
+
 Library actions and button actions share one set of ids, and `<plugin id>-<action id>` has to fit in 63 characters. A plugin with library actions should say `castor: ">=1.4"`; older Castors refuse the manifest.
 
 ### MCP tools
