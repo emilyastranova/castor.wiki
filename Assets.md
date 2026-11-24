@@ -108,6 +108,17 @@ The Inventory tab shows:
 
 Click a row for the asset dialog: whether it's **In scope** or **Outside scope**, **What's known** (each value with its source, card link and age, plus other values seen), the secret for credentials, its **Evidence** (see below), a file's **Downloaded copy**, its **Relationships**, **Triggered runs** and its **History** (see [One picture from many runs](#one-picture-from-many-runs)). An asset a run covered and didn't find shows **Not seen since …** at the top and a *not seen* tag in the table.
 
+### Choosing several
+
+Tick the box at the start of a row to choose assets, on the Inventory and Suggested tabs. Shift-click ticks a range, the box in the table's header chooses everything shown, and once something is chosen a click on a row (or Ctrl/Cmd-click at any time) chooses it instead of opening it. A bar at the bottom acts on what's chosen:
+
+- **Copy**: their names, one per line.
+- **CSV** (Inventory): a download with each one's type, name, fields, scope groups and when it was last seen.
+- **Delete** (Inventory): asks first, then removes them with their history, relationships and evidence, as one entry in the feed. A run that finds one again records it as new.
+- **Confirm** and **Dismiss** (Suggested), or **Restore** while showing the dismissed ones.
+
+**All N** chooses everything listed, and Esc or the × clears the choice. Over the API it's `POST /api/projects/{id}/assets/delete` with `{"ids": [...]}` (MCP `delete_assets`).
+
 ### Filtering
 
 The filter box takes the same syntax the server's `parse_where` reads:
