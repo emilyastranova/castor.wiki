@@ -1,8 +1,8 @@
-Put your company's name and logos where people see Castor: the sign-in page, the top of the navigation rail, browser tabs and the installed app, and timeline exports, with your clients' logos on their projects' exports. Admins set it in **Settings → Branding**. Colours, type and size are a [theme](Themes); this is the name and the pictures.
+Put your company's name and logos where people see Castor: the sign-in page, the top of the navigation rail, browser tabs and timeline exports, with your clients' logos on their projects' exports. Admins set it in **Settings → Branding**. Colours, type and size are a [theme](Themes); this is the name and the pictures.
 
 ## Name
 
-- **Company or team name** replaces "Castor" in browser tabs ("Board · Acme Red Team"), the installed app's name, the sign-in page and exports. Empty: Castor.
+- **Company or team name** replaces "Castor" in browser tabs ("Board · Acme Red Team"), the sign-in page and exports. Empty: Castor.
 - **Tagline** sits under the name on the sign-in page. Under [Single Sign-On](Single-Sign-On) there's also a sign-in message, shown over the buttons.
 - **Show "Powered by Castor"** (on by default) adds a small line to the sign-in page and "(Castor)" after the name on exports, once the name or a logo is yours.
 
@@ -12,11 +12,11 @@ SVG, PNG, WebP, JPEG or GIF, up to 512 KB, with a transparent background. The pa
 
 | Logo | Where |
 | --- | --- |
-| **Square logo** | The top of the navigation rail, the browser tab's icon, the installed app's icon; the sign-in page when there's no wordmark |
+| **Square logo** | The top of the navigation rail, the browser tab's icon; the sign-in page when there's no wordmark |
 | **Wordmark** (horizontal) | The sign-in page, exports |
 | **…for dark themes** (optional, both) | Used instead under a dark theme, when the light one doesn't show on dark |
 
-iPhone and iPad home-screen icons have to be pictures, not SVG: with an SVG square logo, they keep Castor's. The browser tab and installed app pick up a change within about 30 seconds.
+An installed Castor (Chrome's Install, a home-screen icon) is always named Castor with Castor's own icon, whatever the branding. The browser tab picks up a change within about 30 seconds.
 
 The instance's logos are public, since the sign-in page needs them before anyone signs in. A client's logo is only for people who are signed in.
 
