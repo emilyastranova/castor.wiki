@@ -16,7 +16,7 @@ SVG, PNG, WebP, JPEG or GIF, up to 512 KB, with a transparent background. The pa
 | **Wordmark** (horizontal) | The sign-in page, exports |
 | **…for dark themes** (optional, both) | Used instead under a dark theme, when the light one doesn't show on dark |
 
-An installed Castor (Chrome's Install, a home-screen icon) is always named Castor with Castor's own icon, whatever the branding. The browser tab picks up a change within about 30 seconds.
+An installed Castor (Chrome's Install, a home-screen icon) is always named Castor with Castor's own icon, and its window title says Castor, whatever the branding. The browser tab picks up a change within about 30 seconds.
 
 The instance's logos are public, since the sign-in page needs them before anyone signs in. A client's logo is only for people who are signed in.
 
