@@ -22,7 +22,7 @@ Admins with [SSH hosts](Agents#ssh-hosts) can click **From an SSH host**: its ju
 ### How jobs use it
 
 - **Names resolved at the far end** (the default): the last hop looks names up, so internal names work and no lookup leaks from where the agent is. **Names resolved here**: the agent looks them up first.
-- **Only through the route** (on by default): jobs run in a container whose only way out is the route. Anything that can't go through it (UDP, pings, a tool that ignores proxies) is dropped, not sent from the agent's own network. A command in an agent's shell can't be held to that, so it's refused: give the card an image or a tool. Turn it off to let shell commands use the route on a best-effort basis.
+- **Only through the route** (on by default): jobs run in a container whose only way out is the route. Anything that can't go through it (UDP, pings, a tool that ignores proxies) is dropped, not sent from the agent's own network. A command in an agent's shell can't be held to that, so it's refused: give the card an image or a tool (a shell card offers Debian and Alpine). Turn it off to let shell commands use the route on a best-effort basis.
 - **Seen from (vantage point)**: what jobs through the route find is recorded as seen from here (the route's name if empty), so [Assets → Reachability](Assets#reachability-what-each-segment-reaches) compares routes the way it compares agents' segments.
 - **Projects**: the projects whose cards, runs and defaults may use it. A route reaches into a client's network, so keep it to theirs. Only admins make routes for every project.
 
