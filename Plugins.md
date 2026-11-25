@@ -108,6 +108,7 @@ Turn restricted mode off only for a plugin you trust as much as Castor itself.
 A plugin can show pages of its own, where its manifest says:
 
 - **a tab on the Assets page** (next to Relationships and Triggers), filling it;
+- **a page in the navigation rail**, after Home, Board, Assets and Files (in a phone's **More**), filling the page; like those, it belongs to the current project, and shows only in projects the plugin is enabled in;
 - **a tab on cards**, after History;
 - **a panel in an asset's dialog**, for the asset types it names (the BloodHound bridge's Path to Domain Admins on users and hosts).
 
@@ -361,7 +362,7 @@ Names are unique across plugins (installing one whose names another plugin alrea
 
 ### Panels
 
-A panel is an HTML page in the plugin (`path:`), with its CSS, scripts and pictures next to it. Slots: `project.page` (an Assets page tab), `card.tab`, `asset.panel` (with `asset_types: [host, user]` to limit it, and `height:` for its first height). Castor puts a small SDK, `Castor`, at the top of the page:
+A panel is an HTML page in the plugin (`path:`), with its CSS, scripts and pictures next to it. Slots: `project.page` (an Assets page tab), `nav.page` (a page in the navigation rail; `label:` is its word there, up to 14 characters, else its title, with its `icon:`), `card.tab`, `asset.panel` (with `asset_types: [host, user]` to limit it, and `height:` for its first height). Castor puts a small SDK, `Castor`, at the top of the page:
 
 ```js
 const ctx = await Castor.ready();     // { plugin, panel, project, task, asset, user: { …, can_write } }
@@ -372,7 +373,7 @@ Castor.notify("Saved");
 Castor.onTheme((theme) => redraw());  // the theme changed
 ```
 
-The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab fills the page). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. castor-plugins' `plugins/bloodhound/ui/` is a worked example.
+The theme arrives as CSS variables: `--primary`, `--on-primary`, `--surface`, `--surface-container`, `--on-surface`, `--on-surface-variant`, `--outline-variant`, `--error-container` and Castor's other colour roles, `--font`, `--mono` and `--radius-small|medium|large`. The page's height follows its content (a tab or a rail page fills the space). `fetch` doesn't work in a panel; ask through `Castor.api` or a handler. castor-plugins' `plugins/bloodhound/ui/` is a worked example.
 
 **Page scripts** (unrestricted plugins only): `ui: [{ id: badge, slot: page.script, title: Badge, path: ui/badge.js }]` loads `badge.js` into Castor's own page for people in the plugin's projects. It gets `window.castorPage` (`user`, `notify(text)`, `goto(path)`, `onNavigate(fn)`, `onEvent(fn)`) and can `fetch` Castor's API as the person looking.
 
