@@ -10,6 +10,27 @@ Nobody reviews what's in the directory. It records who publishes each plugin (a 
 
 The directory is read from `CASTOR_PLUGIN_DIRECTORY_URL`; setting it empty turns browsing and update checks off (a server with no internet access, say). See [Configuration](Configuration#plugins). To list your own plugin, see the directory's [CONTRIBUTING](https://github.com/emilyastranova/castor-plugins/blob/main/CONTRIBUTING.md).
 
+## Your own plugin repositories
+
+**Settings → Plugins → Repositories** (admins only) adds Git repositories of your own, public or private: your team's plugins on GitHub, GitLab, Gitea, Bitbucket, Azure DevOps or a server of your own. Castor's server fetches them with the real `git` client, so any address git takes works:
+
+- `https://git.example.com/team/castor-plugins.git` (and `http://`)
+- `ssh://git@git.example.com:2222/team/castor-plugins.git` or `git@git.example.com:team/castor-plugins.git`
+- `git://…`, `file:///srv/castor-plugins.git` or a plain path on the server
+
+Each folder in the repository with a `castor-plugin.yaml` is a plugin (the layout of [castor-plugins](https://github.com/emilyastranova/castor-plugins), whose `plugins/<id>/` folders work as they are). They show under **Browse**, above the directory, with **Install** or **Update to …**. Installing packs the folder as castor-plugins' `scripts/pack.py` does (without tests, `samples/`, `dist/`, `node_modules/` or `deno.json`) and shows the usual review below. Nothing in a repository is vetted, yours included.
+
+**Branch or tag**: plugins come from the default branch unless you name one. **Fetch** (or saving) gets the newest; the daily update check fetches each repository a plugin was installed from, and a newer `version:` there shows as an update, as with the directory.
+
+**Signing in** to a private repository:
+
+- **Username and token** for https:// addresses. Use a token that can only read the repository. GitLab's username is `oauth2`, Bitbucket's `x-token-auth`, and GitHub takes any. Don't put the token in the URL: Castor refuses that, because the URL is shown to every admin.
+- **SSH key** for ssh:// and `git@host:` addresses. Paste a private key (and its passphrase, if it has one), or let Castor **make a key** and add its public half to the repository as a read-only **deploy key**. The dialog stays open with **Fetch again** until the key is in place.
+
+Tokens, keys and passphrases are encrypted in the vault and never shown again. They reach git only for the fetch: through its environment or a temporary file only Castor can read, never on a command line or in a URL. An SSH server's host key is trusted the first time (shown on the repository's Edit dialog); if it changes, fetches fail until you choose **Forget them**. Removing a repository leaves the plugins installed from it.
+
+Git runs without any user's git config, credential helpers or SSH agent, and only with the transports in `CASTOR_PLUGIN_GIT_PROTOCOLS` ([Configuration](Configuration#plugins)). The server's own `/etc/gitconfig` and proxy settings still apply, so a proxy or an internal certificate authority set there is used.
+
 ## Installing a plugin
 
 **Settings → Plugins → Install from a file** (admins only). Drop the plugin's `.zip` (or give an https link to it) and press **Check it**. Installing from the directory skips this step. Nothing of it runs yet; you see:
@@ -52,7 +73,7 @@ Each plugin on **Settings → Plugins** shows its version, status (**Running**, 
 - **Settings, runs and log**: change its settings (secret ones are stored in the vault and never shown again; typing replaces one) and projects (saving restarts it); see who ran its actions and how they went; read its log (what it logged, and anything it printed).
 - **Start again**: after a crash. A plugin that crashes three times in a minute isn't started by itself again until an admin does this.
 - **Remove**: stops it and removes its files, settings, storage, runs and log. What it recorded in projects (assets, relationships) stays, still saying it came from the plugin.
-- **Updating**: Castor checks the directory for newer releases once a day (the **Daily** switch, or **Check now**, on Settings → Plugins). A plugin with one shows a banner, and admins get a notification; **Review the update** shows what changed and what it now asks for. Nothing updates by itself. You can also install a newer `.zip` from a file: Castor recognises the plugin by its id, keeps its settings and projects, and asks you to approve anything new it wants.
+- **Updating**: Castor checks the directory (and your [repositories](#your-own-plugin-repositories)) for newer releases once a day (the **Daily** switch, or **Check now**, on Settings → Plugins). A plugin with one shows a banner, and admins get a notification; **Review the update** shows what changed and what it now asks for. Nothing updates by itself. You can also install a newer `.zip` from a file: Castor recognises the plugin by its id, keeps its settings and projects, and asks you to approve anything new it wants.
 
 Installs, updates, changes and removals are in **Settings → Activity log**.
 

@@ -104,6 +104,8 @@ The server image carries the built-in library at `/app/library/` and points thes
 | `CASTOR_PLUGIN_DIRECTORY_URL` | the castor-plugins `directory.json` on GitHub | Where the plugin directory is read from (https only). Empty turns off browsing and update checks; plugins still install from a `.zip`. See [Plugins](Plugins#browsing-the-directory). |
 | `CASTOR_GITHUB_API_URL` | `https://api.github.com` | The GitHub API releases are read from (a GitHub Enterprise server, say). |
 | `CASTOR_GITHUB_TOKEN` | empty | A GitHub token for reading releases, for a higher rate limit than anonymous requests get. It needs no scopes. |
+| `CASTOR_PLUGIN_GIT_PROTOCOLS` | `https:http:ssh:git:file` | The transports git may use for [plugin repositories](Plugins#your-own-plugin-repositories), colon separated. Add a git remote helper's name (installed on the server) to allow it. `ext`, which runs a command, is off unless you add it. |
+| `CASTOR_PLUGIN_GIT_TIMEOUT` | `180` | Seconds a plugin repository's fetch may take. |
 | `CASTOR_PLUGIN_UPDATE_INTERVAL` | `86400` (a day) | Seconds between update checks, at least 300. Admins can turn the checks off on Settings → Plugins. |
 | `CASTOR_PLUGINS_RESTRICTED` | `false` | Lock restricted mode on: unrestricted plugins can't be installed or run, and admins can't turn it off. |
 | `CASTOR_PLUGINS_SAFE_MODE` | `false` | Start with every plugin stopped, to recover from one that breaks Castor. |
