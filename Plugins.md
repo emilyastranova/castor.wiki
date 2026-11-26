@@ -364,6 +364,8 @@ Names are unique across plugins (installing one whose names another plugin alrea
 
 A panel is an HTML page in the plugin (`path:`), with its CSS, scripts and pictures next to it. Slots: `project.page` (an Assets page tab), `nav.page` (a page in the navigation rail; `label:` is its word there, up to 14 characters, else its title, with its `icon:`), `card.tab`, `asset.panel` (with `asset_types: [host, user]` to limit it, and `height:` for its first height). Castor puts a small SDK, `Castor`, at the top of the page:
 
+A panel's `icon:` is a Material Symbols name or a picture of its own in the plugin (`icon: ui/graph.svg`: SVG, PNG or WebP, up to 256 KB, checked like the plugin's icon). Castor draws it as a silhouette in the colour of the text around it, like the symbols, so it follows the theme and lights up with the rest of the rail: draw it in one colour on a transparent background, square, 24×24.
+
 ```js
 const ctx = await Castor.ready();     // { plugin, panel, project, task, asset, user: { …, can_write } }
 const hosts = await Castor.api.get(`/api/projects/${ctx.project.id}/assets`, { type: "host" });  // as the plugin
