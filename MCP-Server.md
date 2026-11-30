@@ -21,6 +21,7 @@ Each tool is one REST endpoint, called inside the server with your own `Authoriz
 | `move_card` | Move a card to a column; into the active column runs a command card (a blocked card needs `force`) | `POST /api/tasks/{task_id}/move` | `projects:write` |
 | `comment` | Add a markdown comment (`@username` mentions notify people) | `POST /api/tasks/{task_id}/comments` | `projects:write` |
 | `attach_file` | Attach a file (base64); the result includes markdown to show it in a comment. Snapshots are drawn in the browser, so they have no tool of their own | `POST /api/tasks/{task_id}/attachments` | `projects:write` |
+| `read_file` | Open a file: a card's attachment, a job artifact, a snapshot or a picture in a note or post. Pictures come back as images the assistant can look at (larger than 2048 px or 4 MB: scaled down), text files as text, anything else as a blob (20 MB at most) | `GET /api/attachments/{attachment_id}/download` | `projects:read` |
 | `list_alert_channels` | Chat and webhook channels alerts can go to: ids, names and kinds (no settings) | `GET /api/alert-channels/brief` | `projects:read` |
 | `list_people` | Everyone who can see a project, for alert people and `@mentions` | `GET /api/projects/{project_id}/people` | `projects:read` |
 | `set_card_alerts` | Set when a card's runs alert (`on`: `finish`, `failure` or `none`), to which `channels` and `people`, plus `long_minutes` and `decisions`; replaces the card's alert settings, and empty channels and people turn them off | `PATCH /api/tasks/{task_id}` | `projects:write` |
@@ -92,7 +93,7 @@ Left out on purpose:
 - **Revealing a secret** (variable sets, credential assets).
 - **User accounts.**
 - **AI providers and alert channels**, which hold API keys and webhook secrets.
-- **Import and export, and downloading files.**
+- **Import and export, and zips of files.** `read_file` opens files one at a time.
 - **Installing, configuring or removing plugins**: an admin approves what a plugin may do, in Settings → Plugins.
 
 An admin token with every scope sees about 150 tools, around 60 KB of definitions. A token with narrower scopes sees only the tools it can use, which keeps an assistant's context smaller.
@@ -109,6 +110,7 @@ Clients that support resources can attach these as context. `resources/list` lis
 | `castor://cards/{task_id}` | Card | One card with its latest job (JSON) | `projects:read` |
 | `castor://jobs/{job_id}/output` | Job output | A job's output as plain text (untrusted) | `jobs:read` |
 | `castor://runs/{run_id}` | Playbook run | A run with each step's status (JSON) | `projects:read` |
+| `castor://attachments/{attachment_id}` | File | A file on a card or in the project: text files as text, anything else (pictures too) as a blob, untrusted | `projects:read` |
 
 ## Connecting a client
 
